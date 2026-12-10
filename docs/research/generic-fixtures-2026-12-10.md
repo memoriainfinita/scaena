@@ -10,7 +10,7 @@ Values for the generic models of `docs/design/generic-fixtures-optic-2026-12-10.
 | Ellipsoidal zoom 750 W 15-30° | 9.5 kg | 750 W | 15-30° | ETC Source Four Zoom | same |
 | Ellipsoidal zoom 750 W 25-50° | 7.6 kg | 750 W | 25-50° | ETC Source Four Zoom | same |
 | Ellipsoidal zoom 1 kW 16-35° | 13 kg | 1000 W | 16-35° | Robert Juliat 614SX | https://www.robertjuliat.com/Product_Specifications/Fiches_EN/Standard/DSEN049_614SX.pdf |
-| Ellipsoidal zoom 1 kW 28-54° | 13 kg, estimated from the 614SX of the same series | 1000 W | 28-54° | Robert Juliat 613SX (range from a used-equipment listing) | https://www.la-bs.com/Objets/613SX-A_dt.pdf |
+| Ellipsoidal zoom 1 kW 28-54° | 11 kg | 1000 W | 28-54° | Robert Juliat 613SX | https://www.robertjuliat.com/Product_Specifications/Fiches_EN/Standard/DSEN045_613SX.pdf |
 | Ellipsoidal zoom 2.5 kW 15-40° | 20 kg | 2500 W | 15-40° | Robert Juliat 714SX; the range is the 714SX2's, from a shop listing | https://monaco.novelty.fr/download/materiel_fiches_techniques/1186131644.pdf, https://musicworld.bg/en/c_2821/i_14804/Robert_Juliat_714SX2.html |
 | Fresnel 650 W | 3 kg | 650 W | 12-52° | ARRI 650 Plus | https://arri.com/en/lighting/tungsten/arri-junior/arri-650-plus |
 | Fresnel 1 kW | 5.3 kg | 1000 W | 7-50° | Selecon Rama 150 (1.0/1.2 kW) | https://www.theatrecrafts.com/archive/documents/rama_150_fft_fresnel.pdf |
@@ -50,7 +50,7 @@ Values from the Open Fixture Library entries already in `src/library/ofl-data.js
 | Moving wash (LED) | 5.6 kg | 260 W | 11-58° | 14, 25 | Martin MAC Aura |
 | Moving spot | 19 kg | 500 W | 9-40° | 26, 32 | Robe Robin Viva CMY |
 | Moving beam | 19 kg | 350 W (maximum consumption, 350 VA, on the maker's page for the original Sharpy, now "Sharpy Legacy": https://www.claypaky.it/products/sharpy-legacy/; the OFL's 200 W is the lamp) | 0-3.8° | 16, 20 | Clay Paky Sharpy |
-| Moving hybrid | 15 kg | 470 W | no data | no data | Robe Pointe, https://www.robe.cz/en/pdfs/product/2 |
+| Moving hybrid | 15 kg | 470 W | 2.5-20° (zoom 2.5-10° in beam, 5-20° in spot) | no data | Robe Pointe, Robe's datasheet copied at https://www.la-bs.com/Objets/POINTE_dt.pdf |
 | LED bar | 4.74 kg | 90 W | 40° | 6, 7, 8, 12, 36 | American DJ Ultra Hex Bar 12 |
 | LED blinder | 5.1 kg | 229 W | 60° | 1, 2, 3, 4 | Elation CUEPIX Blinder WW2 |
 | LED strobe | 4.5 kg | 160 W | — | 2 | Futurelight STB-648 |

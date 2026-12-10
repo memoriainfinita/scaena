@@ -13,6 +13,8 @@ Sheet DF 5111 (French), https://www.la-bs.com/Objets/F101_dt.pdf. In this range 
 | F201 Fresnel | 2000 W | 12-61° | 9.6 kg |
 | C203 PC | 2000 W | 8-58° | 12.6 kg |
 
+ACP 1001 asymmetric cyclorama (second round): 625/1000/1250 W, 5 kg (the pole-operated ACP 1001 P is 6 kg), 390 × 450 × 230 mm. From ADB's ACP 1000 sheet (DS-7021-F-06r, French) on a rental company's site, http://www.nt-event.fr/wp-content/uploads/2018/09/FT_ACP1001_ADB_NT_EVENT.pdf.
+
 Europe 105 profiles, from search excerpts of the series sheets (https://www.la-bs.com/Objets/DSN105_dt.pdf and the ADB Europe 105 manual; the canonbase.eu copy returned 404): DN 105 9-20°, DS 105 15-31°, DW 105 15-38°, DVW 105 38-57°, 1000/1200 W, 14 kg net for the series (710 × 340 × 420 mm). The sheet gives one weight for all four.
 
 ## Strand (United Kingdom)
@@ -41,13 +43,20 @@ The Cantata sheet gives no angles, only beam diameter factors (diameter = factor
 
 ## Teclumen and Spotlight (Italy)
 
-Neither has a datasheet that could be read: Teclumen's site did not resolve on 2026-12-10 and Spotlight's catalogue pages refused the fetch. What search excerpts gave:
+Neither has a manufacturer datasheet that could be read: Teclumen's site no longer resolves (DNS failure on 2026-12-10), and Spotlight's catalogue pages on archiexpo return 403. A second round, the same day, took the figures from distributor and shop pages, each marked as such in the model's note:
 
-- Teclumen CURVA PC1200: 6.4 kg net, from Teclumen's product page (http://spotlights.teclumen.it/en/scheda-prodotto/172/18/curva-pc1200-black.html). Angle not given.
-- Teclumen CURVA F1200 Eco: 5.3 kg net, from a distributor (https://dhtgroup.vn/product/teclumen-curva-f1200-eco-black/). Angle not given.
-- Spotlight Combi 12 PC: 6.8 kg, from Spotlight's catalogue excerpt (https://pdf.archiexpo.com/pdf/spotlight/com-12-pc/56998-356907.html). Angle not given.
+| Model | Lamp | Angle | Weight | Source |
+|---|---|---|---|---|
+| Teclumen CURVA PC1200 | 1000/1200 W | 8-60° | 6.4 kg net (8 kg gross) | https://proone.com.vn/product/teclumen-curva-pc1200-black/ (distributor; repeats Teclumen's product page) |
+| Teclumen CURVA F1200 Eco | 1000/1200 W | 10-56° | 5.8 kg (another distributor, dhtgroup.vn, gives 5.3 kg net) | https://www.musicstore.com/en_US/USD/TECLUMEN-Theaterspot-Curva-1200-F-ECO-Bulb-GX-9-5-1000-1200/art-LIG0000928-000 |
+| Teclumen Profile Curva 18/36 | 650/1000/1200 W | 18-36° | 12 kg net (14 kg gross) | https://dhtgroup.vn/product/teclumen-profile-1000w-1200w-curva-18-36-2/ |
+| Spotlight Combi 12 PC | 1200 W | 4-63° | 6.8 kg | https://www.focon-showtechnic.com/artikeldetails.aspx?WPParams=50C9D4C6C5D2E6BDA5A98693A396 (shop) |
+| Spotlight Combi 12 ZS | 1200 W | 13-35° | 9.8 kg | https://www.focon-showtechnic.com/artikeldetails.aspx?WPParams=50C9D4C6C5D2E6BDA5A98693A59A (shop) |
+| Spotlight Combi 12 ZW | 1200 W | 24-50° | 9.1 kg | https://www.focon-showtechnic.com/web.aspx?PageID=27&WebPortalCmd=13&WPParams=53BCD9AEB1DDD9E9C2D3B59EB787BDE5C6C9D7B3E3BBB89EA28295A2 (shop) |
 
-Left out: the CURVA profile and the Spotlight Figura 12 ZS and ZW zooms (the excerpt gives 9.8 and 9.1 kg without saying which is which).
+The shop pages do not say whether the weight is net or packed. Spotlight's own catalogue gives 9.8 kg net and 11.5 kg packed for the COM 12 ZS (search excerpt), which matches the shop figure. A Polish shop gives 8.1 kg for the Combi 12 PC; the 6.8 kg stays.
+
+Left out: the Spotlight Figura 12 ZS and ZW. The only page about them (lightpartner.dk) answers with a bot check, and the Combi is a different range.
 
 ## Robert Juliat (France)
 
@@ -63,6 +72,17 @@ Left out: the CURVA profile and the Spotlight Figura 12 ZS and ZW zooms (the exc
 | ZEP2 661SX2 | LED 300 W cool white | 11-26° | 18 kg | 295 W maximum consumption | https://muzcentre.ru/download/pdf/Robert%20Juliat%20ZEP2%20661SX2%20CW.pdf |
 | Dalis 860 | 8-colour LED 300 W | asymmetric | 11 kg | 285 W consumption | https://goknight.com/content/documentation/DSEN241_860.pdf |
 
-Left out: the 613SX (its sheet gives no weight), the 710SX2 and 714SX2 (sheets refused or unreachable; the series table does not say which angles go with which model), and the Korrigan 1011+ (HMI 1200 W, 5/9°, no weight).
+Added in the second round, the same day, from Robert Juliat's own sheets on robertjuliat.com, whose PDF text was extracted:
+
+| Model | Source | Angle | Weight | Power | Datasheet |
+|---|---|---|---|---|---|
+| 613SX | 1000/1200 W tungsten | 28-54° | 11 kg (14.5 kg packed) | 1200 W | https://www.robertjuliat.com/Product_Specifications/Fiches_EN/Standard/DSEN045_613SX.pdf |
+| 710SX2 | 2000/2500 W tungsten | 10-25° | 23 kg (27 kg packed) | 2500 W | https://www.robertjuliat.com/Product_Specifications/Fiches_EN/Standard/DSEN065_710SX2.pdf |
+| 714SX2 | 2000/2500 W tungsten | 15-40° | 20 kg (23.2 kg packed) | 2500 W | https://www.robertjuliat.com/Product_Specifications/Fiches_EN/Standard/DSEN074_714SX2.pdf |
+| Korrigan 1011+ | 1200 W HMI | not given | 29 kg | 1200 W, the lamp | https://www.la-bs.com/Objets/KORRIGAN-B_ec.pdf |
+
+The Korrigan figures come from its technical manual (DocTech1011_B_C), not a datasheet: the 29 kg is on the identification plate of the 1011+ head, and the 1200 W is the lamp's absorbed power. The manual gives neither the consumption with the power supply nor the zoom angles, so this followspot, unlike the others, carries the lamp power.
+
+The generic 28-54° zoom ellipsoidal now takes the 613SX's 11 kg; it carried 13 kg estimated from the 614SX.
 
 The generic followspots now take the Buxie and Super Korrigan consumption, and the generic PC 1 kW the 310HPC: the 6-46° it carried before is the 310HF's.
