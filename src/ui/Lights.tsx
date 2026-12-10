@@ -8,7 +8,7 @@ import { selection } from '../app/state.ts';
 import { IssueMark } from './IssueMark.tsx';
 import { formatNumber, lang, t, type Key } from '../i18n/index.ts';
 import { itemById } from '../library/items.ts';
-import { FIXTURES, OFL_FIXTURES, fixtureById } from '../library/models.ts';
+import { FIXTURES, OFL_FIXTURES, fitsType, fixtureById, fixtureLabel } from '../library/models.ts';
 import type { FixtureModel } from '../library/types.ts';
 import { levels } from '../model/levels.ts';
 import { cableText } from '../reports/reports.ts';
@@ -40,11 +40,11 @@ export function NumCell({ value, label, onCommit, step = 1, scale = 1, min = 0 }
   );
 }
 
-const byName = (lang: string) => (a: FixtureModel, b: FixtureModel) => `${a.brand} ${a.model}`.localeCompare(`${b.brand} ${b.model}`, lang);
-let theatreCache: [string, FixtureModel[]] | null = null;
-const SORTED_THEATRE = (lang: string): FixtureModel[] => (theatreCache?.[0] === lang ? theatreCache[1] : (theatreCache = [lang, [...FIXTURES].sort(byName(lang))])[1]);
+const byName = (lang: 'es' | 'en') => (a: FixtureModel, b: FixtureModel) => fixtureLabel(a, lang).localeCompare(fixtureLabel(b, lang), lang);
+/** Generics first, then brands, each by name. */
+const byGenericThenName = (lang: 'es' | 'en') => (a: FixtureModel, b: FixtureModel) => Number(!a.name) - Number(!b.name) || byName(lang)(a, b);
 let oflCache: [string, [string, FixtureModel[]][]] | null = null;
-function oflGroups(lang: string): [string, FixtureModel[]][] {
+function oflGroups(lang: 'es' | 'en'): [string, FixtureModel[]][] {
   if (oflCache?.[0] === lang) return oflCache[1];
   const by = new Map<string, FixtureModel[]>();
   for (const f of [...OFL_FIXTURES].sort(byName(lang))) by.set(f.brand, [...(by.get(f.brand) ?? []), f]);
@@ -52,36 +52,71 @@ function oflGroups(lang: string): [string, FixtureModel[]][] {
   return oflCache[1];
 }
 
-/** The table row keeps its select small (theatre list and the chosen model); the inspector offers the whole Open Fixture Library. */
+const ModelOption = ({ f }: { f: FixtureModel }) => (
+  <option value={f.id}>
+    {fixtureLabel(f, lang.value)}
+    {f.estimate ? ' ≈' : ''}
+  </option>
+);
+
+/**
+ * The models for this type come first (generics before brands), then the other theatre models; nothing is hidden. The table
+ * row keeps its select small (those and the chosen model); the inspector also offers the whole Open Fixture Library.
+ */
 function ModelSelect({ el, label, cls = 'input cell', full = false }: { el: PlanElement; label: string; cls?: string; full?: boolean }) {
   const cur = el.luminaire?.modelId ?? '';
   const chosen = cur.startsWith('ofl.') ? fixtureById(cur) : undefined;
+  const sorted = [...FIXTURES].sort(byGenericThenName(lang.value));
+  const fit = sorted.filter((f) => fitsType(f, el.type.id));
+  const rest = sorted.filter((f) => !fitsType(f, el.type.id));
   return (
     <select class={cls} aria-label={label} value={cur} onChange={(e) => setLuminaireModel(el.id, (e.currentTarget as HTMLSelectElement).value)}>
       <option value="">{t('lights.none')}</option>
-      <optgroup label={t('lights.group.theatre')}>
-        {SORTED_THEATRE(lang.value).map((f) => (
-          <option key={f.id} value={f.id}>
-            {f.brand} {f.model}
-            {f.estimate ? ' ≈' : ''}
-          </option>
+      {fit.length > 0 && (
+        <optgroup label={t('lights.group.fit')}>
+          {fit.map((f) => (
+            <ModelOption key={f.id} f={f} />
+          ))}
+        </optgroup>
+      )}
+      <optgroup label={fit.length > 0 ? t('lights.group.otherTheatre') : t('lights.group.theatre')}>
+        {rest.map((f) => (
+          <ModelOption key={f.id} f={f} />
         ))}
       </optgroup>
-      {!full && chosen && (
-        <option value={chosen.id}>
-          {chosen.brand} {chosen.model}
-        </option>
-      )}
+      {!full && chosen && <ModelOption f={chosen} />}
       {(full ? oflGroups(lang.value) : []).map(([brand, list]) => (
         <optgroup key={brand} label={`${brand} · OFL`}>
           {list.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.brand} {f.model}
-            </option>
+            <ModelOption key={f.id} f={f} />
           ))}
         </optgroup>
       ))}
     </select>
+  );
+}
+
+/** Lenses and lamps offered for any luminaire, after the ones its model takes. */
+const COMMON_OPTICS = ['19°', '26°', '36°', '50°', '15-30°', '25-50°', 'CP60', 'CP61', 'CP62', 'NSP', 'MFL', 'WFL'];
+
+/**
+ * The optic of a luminaire: free text, with the lenses or lamps of its model suggested first. The model's beam shows as a
+ * hint only when it is a plain angle, since the words some beams carry are not translated.
+ */
+function OpticInput({ el, label, cls = 'input cell' }: { el: PlanElement; label: string; cls?: string }) {
+  const l = el.luminaire!;
+  const f = l.modelId ? fixtureById(l.modelId) : undefined;
+  const list = `optics-${el.id}`;
+  const options = [...new Set([...(f?.optics ?? []), ...COMMON_OPTICS])];
+  return (
+    <>
+      <input class={cls} aria-label={label} title={t('lum.optic.tip')} list={list} value={l.optic} maxLength={40} placeholder={f && /^[\d.,\-/ °]+$/.test(f.beam) ? f.beam : undefined} onChange={(e) => setLuminaire(el.id, { optic: (e.currentTarget as HTMLInputElement).value.trim() })} />
+      <datalist id={list}>
+        {options.map((o) => (
+          <option key={o} value={o} />
+        ))}
+      </datalist>
+    </>
   );
 }
 
@@ -142,6 +177,7 @@ function Instruments({ show }: { show: Show }) {
               <th>{t('table.unit')}</th>
               <th>{t('table.element')}</th>
               <th>{t('table.model')}</th>
+              <th>{t('table.optic')}</th>
               <th>{t('table.mount')}</th>
               <th>{t('table.ch')}</th>
               <th>{t('table.dimmer')}</th>
@@ -170,6 +206,9 @@ function Instruments({ show }: { show: Show }) {
                   </td>
                   <td>
                     <ModelSelect el={el} label={tag('table.model')} />
+                  </td>
+                  <td>
+                    <OpticInput el={el} label={tag('table.optic')} />
                   </td>
                   <td>
                     <MountSelect show={show} el={el} label={tag('table.mount')} />
@@ -708,7 +747,11 @@ export function LuminairePanel({ el, show }: { el: PlanElement; show: Show }) {
         {t('table.model')}
         <ModelSelect el={el} label={t('table.model')} cls="input" full />
       </label>
-      {f?.estimate && <span class="muted">{t('lights.estimate')}</span>}
+      {f?.estimate && <span class="muted">{f.from ? t('lights.estimateFrom', { from: f.from }) : t('lights.estimate')}</span>}
+      <label class="field">
+        {t('table.optic')}
+        <OpticInput el={el} label={t('table.optic')} cls="input" />
+      </label>
       {f?.community && (
         <span class="muted">
           {t('lights.community')}{' '}

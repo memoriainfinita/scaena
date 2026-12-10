@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { PACKAGES, packageById } from '../library/packages.ts';
 import { showFromPackage } from '../library/apply.ts';
 import { itemById } from '../library/items.ts';
-import { powered, addMount, autoNumber, beamDegrees, defaultFocus, circuitLoads, dimmerLoads, emptyLuminaire, luminaires, mountStats, phaseLoads, removeMount, setCircuitPhase, setDimmerMax, setFixtureModel, updateLuminaire, updateMount } from './lights.ts';
+import { powered, addMount, autoNumber, beamDegrees, defaultFocus, circuitLoads, dimmerLoads, emptyLuminaire, luminaires, mountStats, opticDegrees, phaseLoads, removeMount, setCircuitPhase, setDimmerMax, setFixtureModel, updateLuminaire, updateMount } from './lights.ts';
 import { newShow } from './new.ts';
 import { addElement } from './ops.ts';
 import type { Show } from './schema.ts';
@@ -79,6 +79,22 @@ describe('focus', () => {
     expect(beamDegrees(show.elements[ids[0]!]!)).toBeNull();
     const s1 = setFixtureModel(show, ids[0]!, { id: 'etc.s4-19', weightKg: 6.3, powerW: 575 });
     expect(beamDegrees(s1.elements[ids[0]!]!)).toBe(19);
+  });
+  test('the optic of the luminaire wins over the model, and PAR lamps are read by name', () => {
+    const [show, ids] = plot();
+    const s1 = setFixtureModel(show, ids[0]!, { id: 'etc.s4-19', weightKg: 6.3, powerW: 575 });
+    expect(beamDegrees(updateLuminaire(s1, ids[0]!, { optic: '25/50°' }).elements[ids[0]!]!)).toBe(50);
+    expect(beamDegrees(updateLuminaire(s1, ids[0]!, { optic: 'CP62' }).elements[ids[0]!]!)).toBe(25);
+    expect(beamDegrees(updateLuminaire(s1, ids[0]!, { optic: 'PAR 56 NSP' }).elements[ids[0]!]!)).toBe(12);
+    expect(beamDegrees(updateLuminaire(s1, ids[0]!, { optic: 'MFL' }).elements[ids[0]!]!)).toBe(25);
+    expect(beamDegrees(updateLuminaire(s1, ids[0]!, { optic: 'PAR 56 MFL' }).elements[ids[0]!]!)).toBe(17);
+    const par56 = setFixtureModel(show, ids[0]!, { id: 'generic.par56', weightKg: 2, powerW: 300 });
+    expect(beamDegrees(updateLuminaire(par56, ids[0]!, { optic: 'WFL' }).elements[ids[0]!]!)).toBe(25);
+    expect(beamDegrees(updateLuminaire(s1, ids[0]!, { optic: 'WFL' }).elements[ids[0]!]!)).toBe(19);
+    expect(beamDegrees(updateLuminaire(s1, ids[0]!, { optic: 'lente corta' }).elements[ids[0]!]!)).toBe(19);
+    expect(opticDegrees('12,5-30 °')).toBe(30);
+    expect(opticDegrees('asimétrico')).toBeNull();
+    expect(opticDegrees('PAR 64')).toBeNull();
   });
   test('a focus point is stored in the luminaire and starts in the middle of the stage', () => {
     const [show, ids] = plot();

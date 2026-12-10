@@ -103,7 +103,7 @@ export function showFromPackage(pkg: ShowPackage, name: string, lang: 'es' | 'en
     if (model) show = setFixtureModel(show, e.id, model);
     show = updateLuminaire(show, e.id, {
       mountId: (pkg.mounts ? (l?.mount === undefined ? undefined : mounts[l.mount]?.id) : mounts[0]?.id) ?? null,
-      ...(l ? { channel: l.channel, circuit: l.circuit ?? null, dimmer: l.dimmer ?? null, color: l.color ?? '', universe: l.universe ?? null, address: l.address ?? null, ...(l.dmxMode ? { dmxMode: l.dmxMode } : {}), ...(l.dmxSlots ? { dmxSlots: l.dmxSlots } : {}) } : {}),
+      ...(l ? { optic: l.optic ?? '', channel: l.channel, circuit: l.circuit ?? null, dimmer: l.dimmer ?? null, color: l.color ?? '', universe: l.universe ?? null, address: l.address ?? null, ...(l.dmxMode ? { dmxMode: l.dmxMode } : {}), ...(l.dmxSlots ? { dmxSlots: l.dmxSlots } : {}) } : {}),
     });
   });
   if (pkg.desk) show = { ...show, desk: { ...show.desk, model: audioById(pkg.desk) ? `${audioById(pkg.desk)!.brand} ${audioById(pkg.desk)!.model}` : pkg.desk } };

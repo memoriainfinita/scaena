@@ -1,10 +1,10 @@
 // Light plot data: luminaires, mounting positions, numbering and the electrical load derived from them.
-import { fixtureById } from '../library/models.ts';
+import { fixtureById, fixtureLabel } from '../library/models.ts';
 import { nextId } from './ids.ts';
 import { stageCentre } from './stage.ts';
 import type { Luminaire, Mount, PlanElement, Show, WorkNote } from './schema.ts';
 
-export const emptyLuminaire = (): Luminaire => ({ mountId: null, unit: null, channel: null, dimmer: null, circuit: null, universe: null, address: null, dmxMode: '', dmxSlots: null, color: '', modelId: null, accessories: [], focus: null, notes: '' });
+export const emptyLuminaire = (): Luminaire => ({ mountId: null, unit: null, channel: null, dimmer: null, circuit: null, universe: null, address: null, dmxMode: '', dmxSlots: null, color: '', modelId: null, optic: '', accessories: [], focus: null, notes: '' });
 
 /** The elements that are luminaires, in creation order. */
 export const luminaires = (show: Show): PlanElement[] => Object.values(show.elements).filter((e) => e.luminaire);
@@ -180,11 +180,49 @@ export function setPhaseBreaker(show: Show, phase: number, breakerA: number | nu
   return { ...s, electrical: { ...s.electrical, phases: [...s.electrical.phases, { id, name, breakerA }] } };
 }
 
-/** The lens angle of a luminaire in degrees (the widest of a range), or null when it has no known model. */
+/**
+ * PAR lamps named by their code, widest angle in degrees (docs/research/generic-fixtures-2026-12-10.md). The PAR 64
+ * codes are Osram 64737 to 64739 (CP62 is 25° by 12°); VNSP, NSP and MFL on a PAR 64 are those lamps. NSP, MFL and WFL
+ * on a PAR 56 are Osram aluPAR 56 at 230/240 V. A WFL on a PAR 64 has no source here and says nothing.
+ */
+const PAR64_LAMPS: [RegExp, number][] = [
+  [/\b(cp\s*60|vnsp)\b/i, 11],
+  [/\b(cp\s*61|nsp)\b/i, 12],
+  [/\b(cp\s*62|mfl)\b/i, 25],
+];
+const PAR56_LAMPS: [RegExp, number][] = [
+  [/\bvnsp\b/i, 12],
+  [/\bnsp\b/i, 12],
+  [/\bmfl\b/i, 17],
+  [/\bwfl\b/i, 25],
+];
+
+/**
+ * The widest angle a text names, in degrees: "25/50°" is 50, "CP62" is 25; null when it names none. `par56` reads the
+ * lamp codes NSP, MFL and WFL as PAR 56 lamps instead of PAR 64 ones.
+ */
+export function opticDegrees(text: string, par56 = false): number | null {
+  const lamp = (par56 ? PAR56_LAMPS : PAR64_LAMPS).find(([re]) => re.test(text));
+  if (lamp) return lamp[1];
+  if (!par56 && /\bwfl\b/i.test(text)) return null;
+  // "PAR 56" names a can, not an angle.
+  const nums = (text.replace(/\bpar\s*\d+/gi, '').match(/\d+(?:[.,]\d+)?/g) ?? []).map((x) => Number(x.replace(',', '.'))).filter((n) => n > 0 && n <= 180);
+  return nums.length > 0 ? Math.max(...nums) : null;
+}
+
+/** How a luminaire is asked for: its model and its optic, "Recorte zoom 750 W 25-50° · 25/50°"; either alone; or empty. */
+export function instrumentText(el: PlanElement, lang: 'es' | 'en'): string {
+  const f = el.luminaire?.modelId ? fixtureById(el.luminaire.modelId) : undefined;
+  return [f ? fixtureLabel(f, lang) : '', el.luminaire?.optic ?? ''].filter(Boolean).join(' · ');
+}
+
+/** The lens angle of a luminaire in degrees: its own optic first, then its model's beam; null when neither says. */
 export function beamDegrees(el: PlanElement): number | null {
   const f = el.luminaire?.modelId ? fixtureById(el.luminaire.modelId) : undefined;
-  const nums = (f?.beam.match(/\d+(?:[.,]\d+)?/g) ?? []).map((x) => Number(x.replace(',', '.')));
-  return nums.length > 0 ? Math.max(...nums) : null;
+  const optic = el.luminaire?.optic ?? '';
+  const own = optic ? opticDegrees(optic, f?.id === 'generic.par56' || /\b56\b/.test(optic)) : null;
+  if (own !== null) return own;
+  return f ? opticDegrees(f.beam) : null;
 }
 
 /** Where a luminaire points by default when the user asks for a focus point: the middle of the stage. */

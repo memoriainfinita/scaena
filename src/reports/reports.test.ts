@@ -20,7 +20,7 @@ import { validate } from '../validate/rules.ts';
 /** The package's lights come with a model and a channel; these tests start from bare ones. */
 const theatre = () => {
   let show = bare(showFromPackage(packageById('theatre')!, 'Teatro', 'es'));
-  for (const e of Object.values(show.elements)) if (e.luminaire) show = updateLuminaire(show, e.id, { modelId: null, channel: null, circuit: null });
+  for (const e of Object.values(show.elements)) if (e.luminaire) show = updateLuminaire(show, e.id, { modelId: null, optic: '', channel: null, circuit: null });
   return show;
 };
 const rock = () => bare(showFromPackage(packageById('rock')!, 'Rock', 'es'));
@@ -112,6 +112,23 @@ describe('reports', () => {
     const cheat = buildReport(show, 'cheat').rows;
     expect(cheat).toHaveLength(1);
     expect(cheat[0]).toMatchObject({ 0: '5', 1: '2', 4: 'R26' });
+  });
+
+  test('the optic joins the model in the lists, and the equipment count splits by optic', () => {
+    let show = theatre();
+    const lights = Object.values(show.elements).filter((e) => e.luminaire && e.type.id === 'light.ellipsoidal');
+    show = updateLuminaire(show, lights[0]!.id, { modelId: 'generic.ers-750-zoom-25-50', optic: '36°' });
+    show = updateLuminaire(show, lights[1]!.id, { modelId: 'generic.ers-750-zoom-25-50', optic: '36°' });
+    show = updateLuminaire(show, lights[2]!.id, { modelId: 'generic.ers-750-zoom-25-50', optic: '50°' });
+    show = updateLuminaire(show, lights[3]!.id, { optic: '26°' });
+    const eq = buildReport(show, 'equipment').rows;
+    expect(eq.find((r) => r[0] === 'Recorte zoom 750 W 25-50° · 36°')![1]).toBe('2');
+    expect(eq.find((r) => r[0] === 'Recorte zoom 750 W 25-50° · 50°')![1]).toBe('1');
+    expect(eq.find((r) => r[0] === 'Recorte (elipsoidal) · 26°')![1]).toBe('1');
+    const hookup = buildReport(show, 'hookup').rows;
+    expect(hookup.some((r) => r[3] === 'Recorte zoom 750 W 25-50° · 36°')).toBe(true);
+    expect(hookup.some((r) => r[3] === '26°')).toBe(true);
+    expect(buildReport(show, 'equipment', 'en').rows.some((r) => r[0] === 'Ellipsoidal, zoom, 750 W, 25-50° · 36°')).toBe(true);
   });
 
   test('work notes list the task, whether it is done and the element it is tied to', () => {

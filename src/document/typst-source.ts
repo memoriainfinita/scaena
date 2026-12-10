@@ -5,11 +5,10 @@ import { itemById } from '../library/items.ts';
 import { channelList, mixOutputs, mixText, outputList } from '../model/audio.ts';
 import { channelOn, channelsOnDesk, desksOf, mainDeskId, outputsOnDesk } from '../model/desks.ts';
 import { universeInfo, universesInUse, universeSaysSomething } from '../model/dmx.ts';
-import { luminaires, mountStats, phaseLoads } from '../model/lights.ts';
+import { instrumentText, luminaires, mountStats, phaseLoads } from '../model/lights.ts';
 import { effectivePatch } from '../model/patch.ts';
 import { stagePosition } from '../model/position.ts';
 import type { PlanElement, Show } from '../model/schema.ts';
-import { fixtureById } from '../library/models.ts';
 import { logoKind } from './logo.ts';
 import { magicSheet } from './magic-svg.ts';
 import { planSvg, type PlanSvgOptions } from './plan-svg.ts';
@@ -341,8 +340,7 @@ ${meta.length ? `#align(center)[#table(columns: (auto, auto), inset: 5pt, stroke
         .sort((a, b) => (a.luminaire!.unit ?? 1e9) - (b.luminaire!.unit ?? 1e9) || a.id.localeCompare(b.id, 'en', { numeric: true }))
         .map((e) => {
           const l = e.luminaire!;
-          const fm = l.modelId ? fixtureById(l.modelId) : undefined;
-          return [num(l.unit), elName(e, show.lang), fm ? `${fm.brand} ${fm.model}` : '', (l.mountId && show.mounts[l.mountId]?.name) || '', num(l.channel), num(l.dimmer), num(l.circuit), l.color, numNZ(e.powerW), cableText(show, e.id, ['lightControl', 'network'], show.lang)];
+          return [num(l.unit), elName(e, show.lang), instrumentText(e, show.lang), (l.mountId && show.mounts[l.mountId]?.name) || '', num(l.channel), num(l.dimmer), num(l.circuit), l.color, numNZ(e.powerW), cableText(show, e.id, ['lightControl', 'network'], show.lang)];
         });
       const lightCables = rows.some((r) => r[9]);
       let md = heading(D.lights) + c.table(D.lights, [{ mm: 13 }, { fr: 1.25 }, { fr: 1.1 }, { fr: 1.2 }, { mm: 13 }, { mm: 16 }, { mm: 17 }, { fr: 0.7 }, { mm: 17 }, ...(lightCables ? [{ fr: 1.1 }] : [])], [D.unit, D.element, D.model, D.mount, D.channel, D.dimmer, D.circuit, D.color, D.power, ...(lightCables ? [D.cables] : [])], lightCables ? rows : rows.map((r) => r.slice(0, 9)));

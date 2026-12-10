@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { packShow, unpackShow } from './archive.ts';
+import { emptyLuminaire } from './lights.ts';
 import { LIMITS } from './limits.ts';
 import { loadShow, openShow } from './migrate.ts';
 import { newShow } from './new.ts';
@@ -43,6 +44,14 @@ describe('repairing a show that breaks a limit', () => {
     expect(r.fixed).toEqual([`elements.${id}.label`]);
     expect(r.show.elements[id]!.label).toBe('x'.repeat(LIMITS.label));
     expect(r.show).toEqual({ ...show, elements: { [id]: { ...show.elements[id]!, label: 'x'.repeat(LIMITS.label) } } });
+  });
+
+  test('an optic that is too long is cut to 40 characters', () => {
+    const [show, id] = withNote('n');
+    const lit = { ...show, elements: { ...show.elements, [id]: { ...show.elements[id]!, luminaire: { ...emptyLuminaire(), optic: 'o'.repeat(60) } } } };
+    const r = repairShow(asSaved(lit))!;
+    expect(r.fixed).toEqual([`elements.${id}.luminaire.optic`]);
+    expect(r.show.elements[id]!.luminaire!.optic).toBe('o'.repeat(40));
   });
 
   test('numbers out of range go to the nearest end of it', () => {

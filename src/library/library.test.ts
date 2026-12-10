@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { safeParseShow } from '../model/schema.ts';
 import { showFromPackage } from './apply.ts';
 import { CATEGORY_ORDER, ITEMS, TYPICAL_POWER_W, itemById, searchItems } from './items.ts';
-import { AUDIO, FIXTURES, needsPhantom } from './models.ts';
+import { AUDIO, FIXTURES, KIND_TYPES, OFL_FIXTURES, fitsType, fixtureById, fixtureLabel, needsPhantom } from './models.ts';
 import { PACKAGES, packageById } from './packages.ts';
 import { CONNECTORS, REGIONS, regionByCode } from './regions.ts';
 import { symbolBody, symbolKeys, symbolSvg } from './symbols.ts';
@@ -45,6 +45,31 @@ describe('models', () => {
   test('every fixture has a datasheet source or is marked as an estimate', () => {
     for (const f of FIXTURES) expect(Boolean(f.source) || f.estimate === true, f.id).toBe(true);
     expect(new Set(FIXTURES.map((f) => f.id)).size).toBe(FIXTURES.length);
+  });
+
+  test('every generic has both names, a source and a representative fixture, and the old generic ids remain', () => {
+    const generics = FIXTURES.filter((f) => f.id.startsWith('generic.'));
+    expect(generics.length).toBe(38);
+    for (const f of generics) {
+      expect(f.name?.es && f.name.en, f.id).toBeTruthy();
+      expect(f.source, f.id).toMatch(/^https:\/\//);
+      expect(f.estimate, f.id).toBe(true);
+      expect(f.from, f.id).toMatch(/^[A-Z]/);
+      expect(f.from, f.id).not.toContain(';');
+    }
+    for (const id of ['generic.par64', 'generic.par56', 'generic.fresnel-2k', 'generic.pc-1k']) expect(fixtureById(id), id).toBeDefined();
+  });
+
+  test('every type a model names exists in the library, and every light type has a generic', () => {
+    for (const f of [...FIXTURES, ...OFL_FIXTURES]) for (const id of f.types ?? KIND_TYPES[f.kind]) expect(itemById(id), `${f.id} -> ${id}`).toBeDefined();
+    const covered = ['light.ellipsoidal', 'light.fresnel', 'light.pc', 'light.par', 'light.par64', 'light.led-par', 'light.scoop', 'light.strip', 'light.cyc', 'light.followspot', 'light.blinder', 'light.pinspot', 'light.led-profile', 'light.led-fresnel', 'light.moving-spot', 'light.moving-wash', 'light.beam', 'light.mover-hybrid', 'light.led-bar', 'effect.strobe'];
+    for (const id of covered) expect(FIXTURES.some((f) => f.id.startsWith('generic.') && fitsType(f, id)), id).toBe(true);
+  });
+
+  test('a generic reads in the language asked for; a brand model reads brand and model', () => {
+    expect(fixtureLabel(fixtureById('generic.ers-750-zoom-25-50')!, 'es')).toBe('Recorte zoom 750 W 25-50°');
+    expect(fixtureLabel(fixtureById('generic.ers-750-zoom-25-50')!, 'en')).toBe('Ellipsoidal, zoom, 750 W, 25-50°');
+    expect(fixtureLabel(fixtureById('etc.s4-26')!, 'es')).toBe('ETC Source Four 26°');
   });
 
   test('the Source Four Fresnel weight stays empty: no datasheet value was read', () => {

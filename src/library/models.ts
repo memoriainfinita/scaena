@@ -2,10 +2,132 @@
 // Every number has its source URL; what had no datasheet is empty or marked as an estimate.
 import oflData from './ofl-data.json';
 import type { SourceKind } from '../model/schema.ts';
-import type { AudioModel, FixtureModel } from './types.ts';
+import type { AudioModel, FixtureKind, FixtureModel } from './types.ts';
 
 const ETC_WEIGHTS = 'https://support.etcconnect.com/ETC/Fixtures/Source_Four/Source_Four_ERS_and_HID/Fixture_and_Shipping_Weights_of_Source_Four';
 const ALTMAN = 'https://www.altmanlighting.com/wp-content/uploads';
+const OFL = 'https://open-fixture-library.org';
+const OFL_SOURCE = new Map((oflData as unknown as { id: string; source: string }[]).map((f) => [f.id, f.source]));
+/** "Robert Juliat 613SX; peso sin dato": the fixture the figures come from, and the remark about them, if any. */
+const fromAndNote = (text: string): { from: string; note?: string } => {
+  const [from = text, note] = text.split('; ');
+  return note ? { from, note } : { from };
+};
+
+/**
+ * Generic models, by family, power and optic: what a rider asks for when it names no brand. Each takes the figures of one
+ * representative fixture, named in its note, and stays an estimate (docs/research/generic-fixtures-2026-12-10.md).
+ * The first four ids predate 2026-12-10 and are kept because saved shows name them.
+ */
+const GENERIC_FIXTURES: FixtureModel[] = (
+  [
+    // Ellipsoidals.
+    ['generic.ers-750', 'ellipsoidal', 'Recorte fijo 750 W', 'Ellipsoidal, fixed, 750 W', 6.3, 750, '19, 26, 36, 50°', ETC_WEIGHTS, 'ETC Source Four', ['light.ellipsoidal', 'light.gobo'], ['5°', '10°', '14°', '19°', '26°', '36°', '50°', '70°', '90°']],
+    ['generic.ers-750-zoom-15-30', 'ellipsoidal', 'Recorte zoom 750 W 15-30°', 'Ellipsoidal, zoom, 750 W, 15-30°', 9.5, 750, '15-30°', ETC_WEIGHTS, 'ETC Source Four Zoom', ['light.ellipsoidal'], ['15-30°']],
+    ['generic.ers-750-zoom-25-50', 'ellipsoidal', 'Recorte zoom 750 W 25-50°', 'Ellipsoidal, zoom, 750 W, 25-50°', 7.6, 750, '25-50°', ETC_WEIGHTS, 'ETC Source Four Zoom', ['light.ellipsoidal'], ['25-50°']],
+    ['generic.ers-1k-zoom-16-35', 'ellipsoidal', 'Recorte zoom 1 kW 16-35°', 'Ellipsoidal, zoom, 1 kW, 16-35°', 13, 1000, '16-35°', 'https://www.robertjuliat.com/Product_Specifications/Fiches_EN/Standard/DSEN049_614SX.pdf', 'Robert Juliat 614SX', ['light.ellipsoidal'], ['16-35°']],
+    ['generic.ers-1k-zoom-28-54', 'ellipsoidal', 'Recorte zoom 1 kW 28-54°', 'Ellipsoidal, zoom, 1 kW, 28-54°', null, 1000, '28-54°', 'https://www.la-bs.com/Objets/613SX-A_dt.pdf', 'Robert Juliat 613SX; peso sin dato', ['light.ellipsoidal'], ['28-54°']],
+    ['generic.ers-2k5-zoom-15-40', 'ellipsoidal', 'Recorte zoom 2,5 kW 15-40°', 'Ellipsoidal, zoom, 2.5 kW, 15-40°', 20, 2500, '15-40°', 'https://monaco.novelty.fr/download/materiel_fiches_techniques/1186131644.pdf', 'Robert Juliat 714SX; el rango es del 714SX2, de una tienda', ['light.ellipsoidal'], ['15-40°']],
+    // Fresnels and PCs.
+    ['generic.fresnel-650', 'fresnel', 'Fresnel 650 W', 'Fresnel 650 W', 3, 650, '12-52°', 'https://arri.com/en/lighting/tungsten/arri-junior/arri-650-plus', 'ARRI 650 Plus', ['light.fresnel'], ['12-52°']],
+    ['generic.fresnel-1k', 'fresnel', 'Fresnel 1 kW', 'Fresnel 1 kW', 5.3, 1000, '7-50°', 'https://www.theatrecrafts.com/archive/documents/rama_150_fft_fresnel.pdf', 'Selecon Rama 150', ['light.fresnel'], ['7-50°']],
+    ['generic.fresnel-2k', 'fresnel', 'Fresnel 2 kW', 'Fresnel 2 kW', 6.8, 2000, '12-57°', 'https://www.bhphotovideo.com/c/product/575718-REG/Arri_551201_T2_Location_Fresnel.html', 'ARRI T2; de una tienda', ['light.fresnel', 'light.hmi'], ['12-57°']],
+    ['generic.fresnel-5k', 'fresnel', 'Fresnel 5 kW', 'Fresnel 5 kW', 12, 5000, '10-54°', 'https://arri.com/en/lighting/tungsten/true-blue-t/t5', 'ARRI T5', ['light.fresnel', 'light.hmi'], ['10-54°']],
+    ['generic.pc-650', 'pc', 'PC 650 W', 'PC 650 W', 3.5, 650, '4-64°', 'https://www.theatrecrafts.com/archive/documents/selecon_acclaim_pc_230V.pdf', 'Selecon Acclaim PC; peso de una tienda', ['light.pc'], ['4-64°']],
+    ['generic.pc-1k', 'pc', 'PC 1 kW', 'PC 1 kW', null, 1000, '6-46°', 'https://www.archiexpo.com/prod/robert-juliat/product-60942-1284367.html', 'Robert Juliat 310H; peso sin dato', ['light.pc'], ['6-46°']],
+    ['generic.pc-2k', 'pc', 'PC 2 kW', 'PC 2 kW', 7.5, 2000, '4,5-62°', 'https://www.theatrecrafts.com/archive/documents/rama_175_ft_pc__spec_sheet.pdf', 'Selecon Rama 175 PC', ['light.pc'], ['4,5-62°']],
+    // PAR cans: the optic is the lamp.
+    ['generic.par64', 'par', 'PAR 64 1000 W', 'PAR 64 1000 W', 3.6, 1000, '11-25°', 'https://www.thomann.co.uk/osram_64739_4_par_64_mfl_cp_62.htm', 'Osram CP60, CP61, CP62; peso estimado', ['light.par', 'light.par64'], ['CP60', 'CP61', 'CP62']],
+    ['generic.par56', 'par', 'PAR 56 300 W', 'PAR 56 300 W', 2, 300, '9-25°', 'https://dtsheet.com/doc/1600443/family-data-sheet', 'Osram aluPAR 56 230 V; peso estimado', ['light.par'], ['NSP', 'MFL', 'WFL']],
+    ['generic.par36-pinspot', 'par', 'Pinspot PAR 36 30 W', 'Pinspot PAR 36 30 W', null, 30, '15°', 'https://www.steinigke.de/en/data/mpn88061002-tungsram-4515-par-36-64v-30w-vnsp-100h.pdf', 'GE / Tungsram 4515; peso sin dato', ['light.pinspot', 'light.par'], ['4515']],
+    ['generic.par16', 'par', 'PAR 16 50 W', 'PAR 16 50 W', null, 50, '35°', 'https://mea.ledvance.com/en/product-datasheet/7113/87243', 'Ledvance Halopar 16 GU10; peso sin dato', ['light.par', 'light.pinspot'], ['35°']],
+    // Floods, cyc lights and blinders.
+    ['generic.cyc-1k', 'cyc', 'Panorama asimétrico 1 kW', 'Cyc light, asymmetric, 1 kW', 8.5, 1000, 'asimétrico', 'https://www.theatrecrafts.com/archive/documents/iriscyc.pdf', 'Strand Iris 1', ['light.cyc', 'light.ground-row', 'light.strip'], []],
+    ['generic.cyc-4x1k', 'cyc', 'Ciclorama 4 celdas 4 × 1 kW', 'Cyc light, 4 cells, 4 × 1 kW', 28.5, 4000, 'asimétrico', 'https://www.theatrecrafts.com/archive/documents/iriscyc.pdf', 'Strand Iris 4', ['light.cyc', 'light.ground-row', 'light.strip'], []],
+    ['generic.flood-500', 'scoop', 'Panorama simétrico 500 W', 'Flood, symmetric, 500 W', 3.8, 500, 'simétrico', 'https://www.theatrecrafts.com/archive/documents/codaspec.pdf', 'Strand Coda 500/1', ['light.scoop', 'light.cyc', 'light.flood-ip', 'light.work'], []],
+    ['generic.flood-1k', 'scoop', 'Panorama simétrico 1 kW', 'Flood, symmetric, 1 kW', 4.3, 1000, 'simétrico', 'https://www.theatrecrafts.com/archive/documents/codaspec.pdf', 'Strand Coda 1000', ['light.scoop', 'light.cyc', 'light.flood-ip', 'light.work'], []],
+    ['generic.blinder-2', 'par', 'Blinder 2 × 650 W', 'Blinder 2 × 650 W', 2.96, 1300, 'DWE', 'https://bekafun.com/en/a/2788232/dap-30770-stage-blinder-2-black-dmx-bulb-120v-650w-dwe', 'DAP Stage Blinder 2; de una tienda', ['light.blinder'], []],
+    ['generic.blinder-4', 'par', 'Blinder 4 × 650 W', 'Blinder 4 × 650 W', 4, 2600, 'DWE', 'https://www.artsound.gr/product/general-electric-blinder-black-4-lamps-dwe-par-36-120v-650w/', 'GE 4 × DWE PAR 36; de una tienda', ['light.blinder'], []],
+    ['generic.blinder-8', 'par', 'Blinder 8 × 650 W', 'Blinder 8 × 650 W', 11, 5200, 'DWE', 'https://bekafun.com/en/a/2788288/dap-30774-stage-blinder-8-black-dmx-bulb-120v-650w-dwe', 'DAP Stage Blinder 8; de una tienda', ['light.blinder'], []],
+    // Followspots.
+    ['generic.followspot-575', 'followspot', 'Seguidor 575 W MSD', 'Followspot 575 W MSD', 16, 575, '10,5-22,5°', 'https://www.robertjuliat.com/Product_Specifications/Fiches_EN/Standard/DSEN097_1124D.pdf', 'Robert Juliat Buxie', ['light.followspot'], []],
+    ['generic.followspot-1200', 'followspot', 'Seguidor 1200 W HMI', 'Followspot 1200 W HMI', null, 1200, '7-14,5°', 'https://www.imlight.ru/files/PDF/svet/RJ/SLEDYASHIE/SUPER_KORRIGAN/super_korrigan-1149_tehnicheskaya_dokumentaciya_en.pdf', 'Robert Juliat Super Korrigan; la ficha no deja claro el peso del cuerpo', ['light.followspot'], []],
+    ['generic.followspot-led', 'followspot', 'Seguidor LED 600 W', 'Followspot LED 600 W', 40, 600, '13-24°', 'https://www.robertjuliat.com/Product_Specifications/Fiches_EN/Standard/DSEN291_1469.pdf', 'Robert Juliat Alice', ['light.followspot'], []],
+  ] as const
+)
+  .map(([id, kind, es, en, weightKg, powerW, beam, source, from, types, optics]): FixtureModel => ({
+    id,
+    brand: 'Generic',
+    model: en,
+    name: { es, en },
+    kind,
+    weightKg,
+    powerW,
+    beam,
+    source,
+    estimate: true,
+    ...fromAndNote(from),
+    types: [...types],
+    optics: [...optics],
+  }))
+  .concat(
+    (
+      [
+        // LED and moving: the representative fixture's Open Fixture Library entry, with its DMX modes (channel counts),
+        // unless a datasheet URL is given.
+        ['generic.led-par', 'ledpar', 'PAR LED RGBW', 'LED PAR, RGBW', 5.4, 65, '4-40°', 'Chauvet Professional COLORado 1 Solo', 'ofl.chauvet-professional.colorado-1-solo', [9, 12, 17], ['light.led-par', 'light.led-par-mini', 'light.uplighter', 'light.uplight-battery', 'light.par']],
+        ['generic.led-profile', 'led', 'Recorte LED', 'LED ellipsoidal', 7.7, 147, 'según lente', 'ETC ColorSource Spot', 'ofl.etc.colorsource-spot', [1, 3, 5, 6], ['light.led-profile', 'light.ellipsoidal']],
+        ['generic.led-fresnel', 'led', 'Fresnel LED', 'LED Fresnel', 8.4, 120, '7-50°', 'Selecon Rama LED Fresnel', 'https://www.procom-me.com/wp-content/uploads/2016/11/Rama_LED_Fresnel_DataSheet.pdf', [], ['light.led-fresnel', 'light.fresnel']],
+        ['generic.mover-wash', 'moving', 'Cabeza móvil wash LED', 'Moving wash, LED', 5.6, 260, '11-58°', 'Martin MAC Aura', 'ofl.martin.mac-aura', [14, 25], ['light.moving-wash', 'light.led-mover']],
+        ['generic.mover-spot', 'moving', 'Cabeza móvil spot', 'Moving spot', 19, 500, '9-40°', 'Robe Robin Viva CMY', 'ofl.robe.robin-viva-cmy', [26, 32], ['light.moving-spot', 'light.led-mover']],
+        ['generic.mover-beam', 'moving', 'Cabeza móvil beam', 'Moving beam', 19, 350, '0-3,8°', 'Clay Paky Sharpy; consumo máximo de la ficha (350 VA), modos de la OFL', 'https://www.claypaky.it/products/sharpy-legacy/', [16, 20], ['light.beam']],
+        ['generic.mover-hybrid', 'moving', 'Cabeza móvil híbrida', 'Moving hybrid', 15, 470, '', 'Robe Pointe', 'https://www.robe.cz/en/pdfs/product/2', [], ['light.mover-hybrid']],
+        ['generic.led-bar', 'led', 'Barra LED', 'LED bar', 4.74, 90, '40°', 'American DJ Ultra Hex Bar 12', 'ofl.american-dj.ultra-hex-bar-12', [6, 7, 8, 12, 36], ['light.led-bar', 'light.strip', 'light.footlight', 'light.ground-row']],
+        ['generic.led-blinder', 'led', 'Blinder LED', 'LED blinder', 5.1, 229, '60°', 'Elation CUEPIX Blinder WW2', 'ofl.elation.cuepix-blinder-ww2', [1, 2, 3, 4], ['light.blinder']],
+        ['generic.led-strobe', 'strobe', 'Estroboscopio LED', 'LED strobe', 4.5, 160, '', 'Futurelight STB-648', 'ofl.futurelight.stb-648-led-strobe-smd-5050', [2], ['effect.strobe']],
+        ['generic.strobe-3000', 'strobe', 'Estroboscopio 3000 W', 'Strobe 3000 W', 7.5, 3000, '', 'Martin Atomic 3000', 'ofl.martin.atomic-3000', [1, 3, 4], ['effect.strobe']],
+      ] as const
+    ).map(([id, kind, es, en, weightKg, powerW, beam, from, ref, modes, types]): FixtureModel => ({
+      id,
+      brand: 'Generic',
+      model: en,
+      name: { es, en },
+      kind,
+      weightKg,
+      powerW,
+      beam,
+      source: ref.startsWith('ofl.') ? (OFL_SOURCE.get(ref) ?? OFL) : ref,
+      estimate: true,
+      ...fromAndNote(from),
+      modes: modes.map((n) => [`${n} ch`, n]),
+      types: [...types],
+      optics: [],
+    })),
+  );
+
+/** The library types a model of each kind fits, for the models that do not list their own. */
+export const KIND_TYPES: Record<FixtureKind, string[]> = {
+  ellipsoidal: ['light.ellipsoidal', 'light.gobo'],
+  fresnel: ['light.fresnel', 'light.hmi'],
+  pc: ['light.pc'],
+  par: ['light.par', 'light.par64'],
+  scoop: ['light.scoop', 'light.flood-ip', 'light.work'],
+  strip: ['light.strip', 'light.ground-row', 'light.footlight'],
+  cyc: ['light.cyc', 'light.ground-row'],
+  followspot: ['light.followspot', 'light.searchlight'],
+  ledpar: ['light.led-par', 'light.led-par-mini', 'light.uplighter', 'light.uplight-battery'],
+  haze: ['effect.haze'],
+  smoke: ['effect.smoke', 'effect.lowfog'],
+  strobe: ['effect.strobe'],
+  moving: ['light.moving-spot', 'light.moving-wash', 'light.beam', 'light.mover-hybrid', 'light.led-mover'],
+  led: ['light.led-par', 'light.led-par-mini', 'light.led-bar', 'light.led-panel', 'light.led-profile', 'light.led-fresnel', 'light.led-zoom', 'light.cyc-led', 'light.blinder', 'light.matrix', 'light.pixel-tube', 'light.uplighter', 'light.uplight-battery', 'light.pinspot', 'light.uv', 'light.flood-ip', 'light.led-screen', 'light.ring-tripod', 'light.footlight'],
+};
+
+/** Whether a model suits a library type, by its own list or by its kind. */
+export const fitsType = (f: FixtureModel, typeId: string): boolean => (f.types ?? KIND_TYPES[f.kind]).includes(typeId);
+
+/** What the user reads for a model: the name of a generic in the language asked for, or brand and model. */
+export const fixtureLabel = (f: FixtureModel, lang: 'es' | 'en'): string => (f.name ? f.name[lang] : `${f.brand} ${f.model}`);
 
 export const FIXTURES: FixtureModel[] = [
   { id: 'etc.s4-5', brand: 'ETC', model: 'Source Four 5°', kind: 'ellipsoidal', weightKg: 8.7, powerW: 750, beam: '5°', source: ETC_WEIGHTS },
@@ -33,11 +155,7 @@ export const FIXTURES: FixtureModel[] = [
   { id: 'altman.econocyc', brand: 'Altman', model: 'EconoCyc', kind: 'cyc', weightKg: 4.3, powerW: 2000, beam: 'asimétrico', source: `${ALTMAN}/2016/04/EconoCyc.pdf` },
   { id: 'rj.614sx', brand: 'Robert Juliat', model: '614SX', kind: 'ellipsoidal', weightKg: 13, powerW: 1200, beam: '16-35°', source: 'https://www.robertjuliat.com/Product_Specifications/Fiches_EN/Standard/DSEN049_614SX.pdf', note: '1000/1200 W; 695 × 330 × 415 mm' },
   { id: 'rj.merlin-1515', brand: 'Robert Juliat', model: 'Merlin 1515', kind: 'followspot', weightKg: 76, powerW: 2500, beam: 'zoom', source: 'https://www.robertjuliat.com/Product_Specifications/Fiches_EN/Standard/DSEN226_1515.pdf', note: 'HMI de 2500 W' },
-  // No datasheet read: generic types marked as estimates (decided 2026-11-02).
-  { id: 'generic.par64', brand: 'Generic', model: 'PAR 64 (1000 W)', kind: 'par', weightKg: 3.6, powerW: 1000, beam: 'según lámpara', estimate: true, note: 'Estimación; ficha sin leer' },
-  { id: 'generic.par56', brand: 'Generic', model: 'PAR 56 (300 W)', kind: 'par', weightKg: 2.0, powerW: 300, beam: 'según lámpara', estimate: true, note: 'Estimación' },
-  { id: 'generic.fresnel-2k', brand: 'Generic', model: 'Fresnel 2 kW', kind: 'fresnel', weightKg: null, powerW: 2000, beam: 'zoom', estimate: true },
-  { id: 'generic.pc-1k', brand: 'Generic', model: 'PC 1 kW', kind: 'pc', weightKg: null, powerW: 1000, beam: 'zoom', estimate: true },
+  ...GENERIC_FIXTURES,
 ];
 
 const SHURE = 'https://pubs.shure.com/view/guide';

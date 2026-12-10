@@ -4,7 +4,7 @@ import * as v from 'valibot';
 import { isCleanMarkup, MAX_SVG_BYTES } from '../library/svg-clean.ts';
 import { LIMITS } from './limits.ts';
 
-export const FORMAT_VERSION = 2;
+export const FORMAT_VERSION = 3;
 
 const id = v.pipe(v.string(), v.minLength(1), v.maxLength(64));
 const mm = v.pipe(v.number(), v.finite());
@@ -73,6 +73,8 @@ export const Luminaire = v.object({
   color: text(40),
   /** A library fixture model id when the user picked one; weight and power then start from it. */
   modelId: v.optional(v.nullable(v.pipe(v.string(), v.maxLength(80))), null),
+  /** The lens, angle or lamp of this luminaire as a rider asks for it: "25/50°", "26°", "CP62". Wins over the model's beam. */
+  optic: text(40),
   accessories: v.optional(v.array(v.pipe(v.string(), v.maxLength(80))), []),
   focus: v.optional(v.nullable(Point), null),
   notes: text(),

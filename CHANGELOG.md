@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+The file format is now version 3; version 1 and 2 files open and are migrated. A file saved now does not open in 0.2.0, which says it comes from a newer scaena.
+
+### Added
+
+- **Generic fixtures:** 38 models without a brand, by family, power and optic: ellipsoidals fixed and zoom (750 W to 2.5 kW), Fresnels and PCs (650 W to 5 kW), PAR 64, 56, 36 and 16, floods and cyc lights, blinders, followspots, and LED fixtures and moving lights by family with typical DMX modes. Each takes the figures of one typical fixture, named in the inspector, with its source (`docs/research/generic-fixtures-2026-12-10.md`).
+- **Optic of an instrument:** lens, angle or lamp (“25/50°”, “CP62”), with suggestions from its model; it draws the beam, and the lists, the PDF and the equipment count show it next to the model.
+- **Model list by type:** the models that fit the instrument come first, generics before brands; the rest follow.
+
+### Changed
+
+- The four earlier generics (PAR 64, PAR 56, Fresnel 2 kW, PC 1 kW) keep their ids and now have sources; the Fresnel 2 kW has a weight and the PC 1 kW its beam range.
+
 ## 0.2.0 (2026-11-19)
 
 Changes after 0.1.0 (2026-11-12). The file format is now version 2; version 1 files open and are migrated.

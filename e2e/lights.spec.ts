@@ -59,6 +59,23 @@ test('instruments are listed with their mount, numbered, and edited in the table
   await expect(L(page, 'Modelo · Fresnel 1')).toHaveValue(model);
 });
 
+test('the model list offers the generics of the type first, and the optic reaches the equipment count @a11y', async ({ page }) => {
+  await theatre(page);
+  const fit = page.locator('select[aria-label="Modelo · Recorte FOH 1"] optgroup[label="Para este tipo"]');
+  await expect(fit.locator('option').first()).toHaveAttribute('value', /^generic\./);
+  await expect(fit.locator('option[value="generic.ers-750-zoom-25-50"]')).toHaveCount(1);
+  await expect(fit.locator('option[value="generic.fresnel-1k"]')).toHaveCount(0);
+  await L(page, 'Modelo · Recorte FOH 1').selectOption('generic.ers-750-zoom-25-50');
+  await expect(L(page, 'Potencia (W) · Recorte FOH 1')).toHaveValue('750');
+  await L(page, 'Óptica · Recorte FOH 1').fill('36°');
+  await L(page, 'Óptica · Recorte FOH 1').press('Tab');
+  expect((await axe(page)).violations).toEqual([]);
+  await page.getByRole('button', { name: 'Informes', exact: true }).click();
+  await page.getByRole('button', { name: 'Recuento de equipo' }).click();
+  await expect(page.getByRole('cell', { name: 'Recorte zoom 750 W 25-50° · 36°', exact: true })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Recorte fijo 750 W · 36°', exact: true })).toBeVisible();
+});
+
 test('mounts: a load limit flags an overloaded bar and the section draws it @a11y', async ({ page }) => {
   await theatre(page);
   await page.getByRole('button', { name: 'Montajes', exact: true }).click();

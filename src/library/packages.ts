@@ -446,11 +446,11 @@ const theatre = (): ShowPackage => {
   const paL = el('pa.line', 500, 3800, 'PA izquierda', VENUE);
   const paR = el('pa.line', 7500, 3800, 'PA derecha', VENUE);
   // Lights, by where they hang: front of house, the three bars, the side booms and the floor.
-  const lamp = (type: string, x: number, y: number, label: string, n: number, mountIx: number, model: string, color = '') =>
-    el(type, x, y, label, { light: { modelId: model, channel: n, circuit: n, dimmer: n, mount: mountIx, color, universe: 1, address: n, dmxSlots: 1 } });
+  const lamp = (type: string, x: number, y: number, label: string, n: number, mountIx: number, model: string, color = '', optic = '') =>
+    el(type, x, y, label, { light: { modelId: model, optic, channel: n, circuit: n, dimmer: n, mount: mountIx, color, universe: 1, address: n, dmxSlots: 1 } });
   [1500, 3000, 5000, 6500].forEach((x, i) => lamp('light.ellipsoidal', x, 6200, `Recorte FOH ${i + 1}`, 1 + i, 3, 'etc.s4-19', i < 2 ? 'R02' : 'R33'));
   const bar1 = [1500, 4000, 6500].map((x, i) => lamp('light.fresnel', x, 3300, `Fresnel ${i + 1}`, 5 + i, 0, 'etc.s4-fresnel', 'L201'));
-  [1500, 4000, 6500].forEach((x, i) => lamp('light.ellipsoidal', x, 1800, `Recorte vara 2 ${i + 1}`, 8 + i, 1, 'etc.s4-26'));
+  [1500, 4000, 6500].forEach((x, i) => lamp('light.ellipsoidal', x, 1800, `Recorte vara 2 ${i + 1}`, 8 + i, 1, 'generic.ers-750', '', '36°'));
   const cyc = [2500, 5500].map((x, i) => lamp('light.cyc', x, 1000, `Ciclorama ${i + 1}`, 11 + i, 2, 'altman.econocyc', 'R80'));
   lamp('light.pc', 250, 2200, 'PC 1', 13, 4, 'generic.pc-1k');
   lamp('light.pc', 7750, 2200, 'PC 2', 14, 5, 'generic.pc-1k');

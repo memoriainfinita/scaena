@@ -3,6 +3,7 @@ import { unpackShow, packShow } from './archive.ts';
 import { addChannel, addOutput, channelList, outputList, setMixLevel, setStereoPair } from './audio.ts';
 import { History } from './history.ts';
 import { nextId } from './ids.ts';
+import { emptyLuminaire } from './lights.ts';
 import { loadShow, UnsupportedFormat } from './migrate.ts';
 import { newShow } from './new.ts';
 import { addElement, moveElements, removeElements, updateElement } from './ops.ts';
@@ -197,16 +198,28 @@ describe('format', () => {
   test('rejects a missing, newer or unreadable format', () => {
     expect(() => loadShow(null)).toThrow(UnsupportedFormat);
     expect(() => loadShow({ name: 'x' })).toThrow(UnsupportedFormat);
-    expect(() => loadShow({ ...newShow('x'), formatVersion: 3 })).toThrow(/newer/);
+    expect(() => loadShow({ ...newShow('x'), formatVersion: 4 })).toThrow(/newer/);
   });
 
-  test('a format 1 file loads as format 2 with the new fields at their defaults', () => {
+  test('a format 1 file loads as format 3 with the new fields at their defaults', () => {
     const old: Record<string, unknown> = { ...newShow('Antiguo'), formatVersion: 1 };
     delete old.desks;
     const show = loadShow(old);
-    expect(show.formatVersion).toBe(2);
+    expect(show.formatVersion).toBe(3);
     expect(show.desks).toEqual([]);
     expect(show.name).toBe('Antiguo');
+  });
+
+  test('a format 2 luminaire without optic loads with an empty one', () => {
+    let s = newShow('Luces');
+    let el;
+    [s, el] = addElement(s, { type: { id: 'light.pc', version: 1 }, x: 0, y: 0, layerId: 'l-lights' });
+    s = { ...s, elements: { ...s.elements, [el.id]: { ...el, luminaire: emptyLuminaire() } } };
+    const raw = JSON.parse(JSON.stringify({ ...s, formatVersion: 2 })) as Record<string, unknown>;
+    for (const e of Object.values(raw.elements as Record<string, { luminaire?: Record<string, unknown> }>)) if (e.luminaire) delete e.luminaire.optic;
+    const show = loadShow(raw);
+    expect(show.formatVersion).toBe(3);
+    expect(Object.values(show.elements).find((e) => e.luminaire)?.luminaire?.optic).toBe('');
   });
 });
 

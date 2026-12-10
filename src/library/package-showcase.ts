@@ -96,7 +96,7 @@ export function showcase(): ShowPackage {
   // Lights, by where they hang: 0 truss, 1 bar, 2 pipe, 3 and 4 booms, 5 and 6 floor. With this many elements the lights,
   // wedges and DIs go by their symbol, as on a real plot, and only what needs a name has one.
   const spots = [2000, 4000, 6000, 8000].map((x, i) => el('light.moving-spot', x, 900, '', { light: { modelId: SPOT, channel: 1 + i, circuit: 1 + i, mount: 0, universe: 1, address: 1 + i * 16 } }));
-  const ers = [3000, 7000].map((x, i) => el('light.ellipsoidal', x, 2400, '', { light: { modelId: 'etc.s4-26', channel: 5 + i, circuit: 5 + i, dimmer: 1 + i, mount: 1, color: 'R02', universe: 2, address: 1 + i, dmxSlots: 1 } }));
+  const ers = [3000, 7000].map((x, i) => el('light.ellipsoidal', x, 2400, '', { light: { modelId: 'generic.ers-750-zoom-25-50', optic: '36°', channel: 5 + i, circuit: 5 + i, dimmer: 1 + i, mount: 1, color: 'R02', universe: 2, address: 1 + i, dmxSlots: 1 } }));
   const fresnels = [4400, 5600].map((x, i) => el('light.fresnel', x, 2400, '', { light: { modelId: 'etc.s4-fresnel', channel: 7 + i, circuit: 7 + i, dimmer: 3 + i, mount: 1, color: 'L201', universe: 2, address: 3 + i, dmxSlots: 1 } }));
   const washes = [3000, 4400, 5600, 7000].map((x, i) => el('light.led-par', x, 6200, '', { light: { modelId: SLIM, channel: 9 + i, circuit: 9 + i, mount: 2, universe: 3, address: 1 + i * 7, dmxMode: '7ch' } }));
   const pcL = el('light.pc', 250, 2200, '', { light: { modelId: 'generic.pc-1k', channel: 13, circuit: 13, dimmer: 5, mount: 3, color: 'R33', universe: 2, address: 5, dmxSlots: 1 } });

@@ -36,7 +36,7 @@ try {
   await page.getByRole('button', { name: 'Lights', exact: true }).click();
   await shot(page, 'lights');
   await page.getByRole('button', { name: 'Document', exact: true }).click();
-  await page.getByRole('img', { name: 'Page 1' }).waitFor({ timeout: 120_000 });
+  await page.getByRole('img', { name: 'Page 1', exact: true }).waitFor({ timeout: 120_000 });
   await page.waitForTimeout(1500);
   await shot(page, 'document');
 } finally {

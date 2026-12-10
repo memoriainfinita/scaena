@@ -47,7 +47,7 @@ describe('the full example', () => {
     every(channels, [(c) => c.phantom, (c) => c.insert, (c) => c.patch, (c) => c.stereoPairWith, (c) => c.sourceElementId, (c) => c.notes]);
     every(outputs, [(o) => o.stereo, (o) => o.aux, (o) => o.who, (o) => Object.keys(o.mix).length, (o) => o.notes]);
     every(cables, [(c) => c.lengthMm, (c) => c.label, (c) => c.toPort, (c) => c.lines > 1]);
-    every(lights, [(l) => l.luminaire!.focus, (l) => l.luminaire!.accessories.length, (l) => l.luminaire!.notes, (l) => l.luminaire!.color, (l) => l.luminaire!.dmxMode, (l) => l.luminaire!.dmxSlots, (l) => l.luminaire!.dimmer, (l) => l.luminaire!.address]);
+    every(lights, [(l) => l.luminaire!.optic, (l) => l.luminaire!.modelId?.startsWith('generic.'), (l) => l.luminaire!.focus, (l) => l.luminaire!.accessories.length, (l) => l.luminaire!.notes, (l) => l.luminaire!.color, (l) => l.luminaire!.dmxMode, (l) => l.luminaire!.dmxSlots, (l) => l.luminaire!.dimmer, (l) => l.luminaire!.address]);
   });
 
   test('two desks, ports, cables by port, and video with its resolution and outputs', () => {

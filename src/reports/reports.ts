@@ -9,7 +9,7 @@ import { modeLabel, PROTOCOL_NAME, slotsOf, universeInfo, universesInUse } from 
 import { effectivePatch } from '../model/patch.ts';
 import { stagePosition } from '../model/position.ts';
 import { rackLayout, racks, rackUsed } from '../model/racks.ts';
-import { circuitLoads, dimmerLoads, luminaires, powered, riggingPlan } from '../model/lights.ts';
+import { circuitLoads, dimmerLoads, instrumentText, luminaires, powered, riggingPlan } from '../model/lights.ts';
 import type { InputChannel, PlanElement, Show } from '../model/schema.ts';
 import { docStrings } from '../document/strings.ts';
 import { inUnits, lengthValue, lengthWithUnit, numberText, weightValue } from '../model/units.ts';
@@ -67,10 +67,8 @@ export function buildReport(show: Show, id: ReportId, lang: Lang = show.lang): R
   const num = (n: number | null, digits = 0) => fmt(n, lang, digits);
   const kgv = (kg: number | null) => (kg === null ? '' : weightValue(kg, show.units, lang));
   const lum = luminaires(show);
-  const model = (e: PlanElement) => {
-    const f = e.luminaire?.modelId ? fixtureById(e.luminaire.modelId) : undefined;
-    return f ? `${f.brand} ${f.model}` : '';
-  };
+  // A luminaire with an optic and no model still names the optic; the equipment report adds the type in that case.
+  const model = (e: PlanElement) => instrumentText(e, lang);
   const mount = (e: PlanElement) => (e.luminaire?.mountId && show.mounts[e.luminaire.mountId]?.name) || '';
   const unitList = (els: PlanElement[]) =>
     els
@@ -121,11 +119,13 @@ export function buildReport(show: Show, id: ReportId, lang: Lang = show.lang): R
     return { id, header: [D.note, D.element], rows };
   }
   if (id === 'equipment') {
-    // One row per model (or per generic type when no model is chosen), with the totals a rental list needs.
+    // One row per model and optic (or per library type when no model is chosen), with the totals a rental list needs:
+    // "12 × Recorte zoom 750 W 25-50° · 25/50°".
     const groups = new Map<string, { label: string; els: PlanElement[] }>();
     for (const e of lum) {
-      const key = e.luminaire!.modelId ?? `type:${e.type.id}`;
-      const label = model(e) || itemById(e.type.id)?.name[lang] || e.type.id;
+      const optic = e.luminaire!.optic.trim();
+      const key = `${e.luminaire!.modelId ?? `type:${e.type.id}`}|${optic.toLowerCase()}`;
+      const label = e.luminaire!.modelId && fixtureById(e.luminaire!.modelId) ? model(e) : [itemById(e.type.id)?.name[lang] || e.type.id, optic].filter(Boolean).join(' · ');
       const g = groups.get(key) ?? { label, els: [] };
       g.els.push(e);
       groups.set(key, g);

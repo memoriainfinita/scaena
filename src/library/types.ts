@@ -58,6 +58,14 @@ export interface FixtureModel {
   /** True for entries from the Open Fixture Library: contributed by volunteers, not checked against a datasheet. */
   community?: boolean;
   note?: string;
+  /** For a generic model: the fixture whose figures it takes, as the user reads it ("Robert Juliat 614SX"). */
+  from?: string;
+  /** What the user reads for a generic model, which has no brand: "Recorte zoom 750 W 25-50°". */
+  name?: Bilingual;
+  /** The library types this model fits; absent, they follow from its kind (`KIND_TYPES` in models.ts). */
+  types?: string[];
+  /** Suggestions for the optic of a luminaire of this model: lenses or lamps it takes. */
+  optics?: string[];
 }
 
 export type AudioKind = 'mic' | 'di' | 'iem' | 'console' | 'stagebox' | 'wireless';
@@ -104,7 +112,7 @@ export interface PackageElement {
   label?: string;
   suppliedBy?: 'band' | 'venue' | 'rental' | 'unset';
   /** Lights: fixture model, the numbers that identify it and where it hangs (index into the package's mounts). */
-  light?: { modelId: string; channel: number; circuit?: number; dimmer?: number; mount?: number; color?: string; universe?: number; address?: number; dmxMode?: string; dmxSlots?: number };
+  light?: { modelId: string; optic?: string; channel: number; circuit?: number; dimmer?: number; mount?: number; color?: string; universe?: number; address?: number; dmxMode?: string; dmxSlots?: number };
   /** Risers, platforms and the like: size and height when they differ from the library's. */
   size?: { w: number; d: number; height?: number };
   /** A rack: its height in units and what is mounted in it, from the top. */

@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { diffShows } from './diff.ts';
+import { emptyLuminaire, updateLuminaire } from './lights.ts';
 import { newShow } from './new.ts';
+import { addElement } from './ops.ts';
 import type { Show } from './schema.ts';
 
 const a = (): Show => newShow('Diff', ['audio', 'document', 'production']);
@@ -8,6 +10,16 @@ const a = (): Show => newShow('Diff', ['audio', 'document', 'production']);
 describe('diffShows: what is not on the plan', () => {
   test('two equal shows have no changes', () => {
     expect(diffShows(a(), a(), 'es')).toEqual([]);
+  });
+
+  test('a luminaire whose only change is its optic counts as a changed light', () => {
+    let s = newShow('Luces', ['lights', 'document']);
+    let el;
+    [s, el] = addElement(s, { type: { id: 'light.ellipsoidal', version: 1 }, x: 0, y: 0, layerId: 'l-lights' });
+    s = { ...s, elements: { ...s.elements, [el.id]: { ...el, luminaire: { ...emptyLuminaire(), optic: '36°' } } } };
+    const changed = updateLuminaire(s, el.id, { optic: '50°' });
+    expect(diffShows(s, s, 'es')).toEqual([]);
+    expect(diffShows(s, changed, 'es')).not.toEqual([]);
   });
 
   const cases: [string, (s: Show) => Show, string][] = [
