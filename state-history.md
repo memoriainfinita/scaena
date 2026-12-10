@@ -2,6 +2,9 @@
 
 Lo que salió de `state.md` y por qué.
 
+### 2026-12-10 — Dos entradas de Aparcado que no eran pendientes
+Al cerrar el 2026-11-19 pasaron a Aparcado dos hallazgos de la lectura del 2026-11-17 que la misma revisión ya había resuelto. «"Horario" sale antes que "Programación de montaje" en el PDF» no era un fallo: es el orden por defecto de las secciones. «El selector de número de la mesa y los campos de tiempo del calculador hacia atrás aceptan valores sin tope» era falso en su segunda mitad y quedó arreglado en la primera: el número de canal de mesa tiene tope de 9999 (`src/ui/Audio.tsx`), y `planBackwards` (`src/model/production.ts`) rechaza duraciones negativas o no enteras y los planes que empezarían antes de medianoche. Comprobado en el código el 2026-12-10.
+
 ### 2026-11-08 — Símbolos: de «los dibuja Claude según RP-2» a pictogramas de GPT
 El registro decía que los símbolos los dibujaba Claude en SVG según RP-2. Al construir, las siluetas RP-2 de las luminarias «no se leían» en el rider de una banda y se pidieron a GPT, con el resto de la biblioteca, como pictogramas de lado. La revisión del 2026-11-08 corrigió el registro y recuperó RP-2 para el plano de luces como opción de vista (`view.rp2Lights`), porque un iluminador espera ver contornos cenitales.
 

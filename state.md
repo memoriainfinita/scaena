@@ -1,6 +1,6 @@
 ---
 created: 2026-10-29
-last_updated: 2026-11-19
+last_updated: 2026-12-10
 ---
 
 # scaena — state
@@ -188,7 +188,5 @@ Ideas y pendientes sin compromiso, al dar la app por terminada el 2026-11-19. Se
 - Rasterizar la capa quieta al arrastrar planos de más de 1000 elementos
 - Biblioteca: Rio3224-D y Tannoy sin fichas verificadas (la página de Yamaha dio 403)
 - Los números por mesa de `assign` no se renumeran al borrar un canal
-- «Horario» sale antes que «Programación de montaje» en el PDF
-- El selector de número de la mesa y los campos de tiempo del calculador hacia atrás aceptan valores sin tope
 - Si A* agota 40 000 expansiones, el cable queda recto sin avisar
 - Un push solo de `.md` o `docs/` no redespliega la web
