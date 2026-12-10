@@ -52,6 +52,8 @@ describe('models', () => {
     expect(generics.length).toBe(38);
     for (const f of generics) {
       expect(f.name?.es && f.name.en, f.id).toBeTruthy();
+      expect(f.weightKg, f.id).toBeGreaterThan(0);
+      expect(f.powerW, f.id).toBeGreaterThan(0);
       expect(f.source, f.id).toMatch(/^https:\/\//);
       expect(f.estimate, f.id).toBe(true);
       expect(f.from, f.id).toMatch(/^[A-Z]/);

@@ -191,4 +191,4 @@ Ideas y pendientes sin compromiso, al dar la app por terminada el 2026-11-19. Se
 - Los números por mesa de `assign` no se renumeran al borrar un canal
 - Si A* agota 40 000 expansiones, el cable queda recto sin avisar
 - Un push solo de `.md` o `docs/` no redespliega la web
-- Biblioteca de luces: marcas europeas con ficha y URL (ADB, Strand, Selecon, Teclumen, Spotlight, más Robert Juliat), en una tanda aparte de los genéricos (decidido 2026-12-10). Sin dato de peso en los genéricos: recorte 1 kW 28-54°, PC 1 kW, PAR 36, PAR 16 y seguidor 1200 W HMI; los pesos del PAR 64 y del PAR 56 siguen siendo estimación sin ficha
+- Biblioteca de luces: marcas europeas con ficha y URL (ADB, Strand, Selecon, Teclumen, Spotlight, más Robert Juliat), en una tanda aparte de los genéricos (decidido 2026-12-10).

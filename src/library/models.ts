@@ -26,7 +26,7 @@ const GENERIC_FIXTURES: FixtureModel[] = (
     ['generic.ers-750-zoom-15-30', 'ellipsoidal', 'Recorte zoom 750 W 15-30°', 'Ellipsoidal, zoom, 750 W, 15-30°', 9.5, 750, '15-30°', ETC_WEIGHTS, 'ETC Source Four Zoom', ['light.ellipsoidal'], ['15-30°']],
     ['generic.ers-750-zoom-25-50', 'ellipsoidal', 'Recorte zoom 750 W 25-50°', 'Ellipsoidal, zoom, 750 W, 25-50°', 7.6, 750, '25-50°', ETC_WEIGHTS, 'ETC Source Four Zoom', ['light.ellipsoidal'], ['25-50°']],
     ['generic.ers-1k-zoom-16-35', 'ellipsoidal', 'Recorte zoom 1 kW 16-35°', 'Ellipsoidal, zoom, 1 kW, 16-35°', 13, 1000, '16-35°', 'https://www.robertjuliat.com/Product_Specifications/Fiches_EN/Standard/DSEN049_614SX.pdf', 'Robert Juliat 614SX', ['light.ellipsoidal'], ['16-35°']],
-    ['generic.ers-1k-zoom-28-54', 'ellipsoidal', 'Recorte zoom 1 kW 28-54°', 'Ellipsoidal, zoom, 1 kW, 28-54°', null, 1000, '28-54°', 'https://www.la-bs.com/Objets/613SX-A_dt.pdf', 'Robert Juliat 613SX; peso sin dato', ['light.ellipsoidal'], ['28-54°']],
+    ['generic.ers-1k-zoom-28-54', 'ellipsoidal', 'Recorte zoom 1 kW 28-54°', 'Ellipsoidal, zoom, 1 kW, 28-54°', 13, 1000, '28-54°', 'https://www.la-bs.com/Objets/613SX-A_dt.pdf', 'Robert Juliat 613SX; peso estimado por el 614SX, de la misma serie', ['light.ellipsoidal'], ['28-54°']],
     ['generic.ers-2k5-zoom-15-40', 'ellipsoidal', 'Recorte zoom 2,5 kW 15-40°', 'Ellipsoidal, zoom, 2.5 kW, 15-40°', 20, 2500, '15-40°', 'https://monaco.novelty.fr/download/materiel_fiches_techniques/1186131644.pdf', 'Robert Juliat 714SX; el rango es del 714SX2, de una tienda', ['light.ellipsoidal'], ['15-40°']],
     // Fresnels and PCs.
     ['generic.fresnel-650', 'fresnel', 'Fresnel 650 W', 'Fresnel 650 W', 3, 650, '12-52°', 'https://arri.com/en/lighting/tungsten/arri-junior/arri-650-plus', 'ARRI 650 Plus', ['light.fresnel'], ['12-52°']],
@@ -34,13 +34,13 @@ const GENERIC_FIXTURES: FixtureModel[] = (
     ['generic.fresnel-2k', 'fresnel', 'Fresnel 2 kW', 'Fresnel 2 kW', 6.8, 2000, '12-57°', 'https://www.bhphotovideo.com/c/product/575718-REG/Arri_551201_T2_Location_Fresnel.html', 'ARRI T2; de una tienda', ['light.fresnel', 'light.hmi'], ['12-57°']],
     ['generic.fresnel-5k', 'fresnel', 'Fresnel 5 kW', 'Fresnel 5 kW', 12, 5000, '10-54°', 'https://arri.com/en/lighting/tungsten/true-blue-t/t5', 'ARRI T5', ['light.fresnel', 'light.hmi'], ['10-54°']],
     ['generic.pc-650', 'pc', 'PC 650 W', 'PC 650 W', 3.5, 650, '4-64°', 'https://www.theatrecrafts.com/archive/documents/selecon_acclaim_pc_230V.pdf', 'Selecon Acclaim PC; peso de una tienda', ['light.pc'], ['4-64°']],
-    ['generic.pc-1k', 'pc', 'PC 1 kW', 'PC 1 kW', null, 1000, '6-46°', 'https://www.archiexpo.com/prod/robert-juliat/product-60942-1284367.html', 'Robert Juliat 310H; peso sin dato', ['light.pc'], ['6-46°']],
+    ['generic.pc-1k', 'pc', 'PC 1 kW', 'PC 1 kW', 5.5, 1000, '6-46°', 'https://www.archiexpo.com/prod/robert-juliat/product-60942-1284367.html', 'Robert Juliat 310H; peso estimado por los fresneles y PC de 650 W a 2 kW del catálogo', ['light.pc'], ['6-46°']],
     ['generic.pc-2k', 'pc', 'PC 2 kW', 'PC 2 kW', 7.5, 2000, '4,5-62°', 'https://www.theatrecrafts.com/archive/documents/rama_175_ft_pc__spec_sheet.pdf', 'Selecon Rama 175 PC', ['light.pc'], ['4,5-62°']],
     // PAR cans: the optic is the lamp.
-    ['generic.par64', 'par', 'PAR 64 1000 W', 'PAR 64 1000 W', 3.6, 1000, '11-25°', 'https://www.thomann.co.uk/osram_64739_4_par_64_mfl_cp_62.htm', 'Osram CP60, CP61, CP62; peso estimado', ['light.par', 'light.par64'], ['CP60', 'CP61', 'CP62']],
-    ['generic.par56', 'par', 'PAR 56 300 W', 'PAR 56 300 W', 2, 300, '9-25°', 'https://dtsheet.com/doc/1600443/family-data-sheet', 'Osram aluPAR 56 230 V; peso estimado', ['light.par'], ['NSP', 'MFL', 'WFL']],
-    ['generic.par36-pinspot', 'par', 'Pinspot PAR 36 30 W', 'Pinspot PAR 36 30 W', null, 30, '15°', 'https://www.steinigke.de/en/data/mpn88061002-tungsram-4515-par-36-64v-30w-vnsp-100h.pdf', 'GE / Tungsram 4515; peso sin dato', ['light.pinspot', 'light.par'], ['4515']],
-    ['generic.par16', 'par', 'PAR 16 50 W', 'PAR 16 50 W', null, 50, '35°', 'https://mea.ledvance.com/en/product-datasheet/7113/87243', 'Ledvance Halopar 16 GU10; peso sin dato', ['light.par', 'light.pinspot'], ['35°']],
+    ['generic.par64', 'par', 'PAR 64 1000 W', 'PAR 64 1000 W', 2.4, 1000, '11-25°', 'https://www.thomann.co.uk/osram_64739_4_par_64_mfl_cp_62.htm', 'Osram CP60, CP61, CP62; peso: carcasa larga Showtec de 1,92 kg, de una tienda, más la lámpara estimada', ['light.par', 'light.par64'], ['CP60', 'CP61', 'CP62']],
+    ['generic.par56', 'par', 'PAR 56 300 W', 'PAR 56 300 W', 1.6, 300, '9-25°', 'https://dtsheet.com/doc/1600443/family-data-sheet', 'Osram aluPAR 56 230 V; peso: carcasa larga Eurolite de 1,3 kg más la lámpara estimada', ['light.par'], ['NSP', 'MFL', 'WFL']],
+    ['generic.par36-pinspot', 'par', 'Pinspot PAR 36 30 W', 'Pinspot PAR 36 30 W', 1.23, 30, '15°', 'https://www.steinigke.de/en/data/mpn88061002-tungsram-4515-par-36-64v-30w-vnsp-100h.pdf', 'GE / Tungsram 4515; peso del Eurolite T-36 con transformador', ['light.pinspot', 'light.par'], ['4515']],
+    ['generic.par16', 'par', 'PAR 16 50 W', 'PAR 16 50 W', 0.34, 50, '35°', 'https://mea.ledvance.com/en/product-datasheet/7113/87243', 'Ledvance Halopar 16 GU10; peso del Eurolite PAR-16 Spot GU-10', ['light.par', 'light.pinspot'], ['35°']],
     // Floods, cyc lights and blinders.
     ['generic.cyc-1k', 'cyc', 'Panorama asimétrico 1 kW', 'Cyc light, asymmetric, 1 kW', 8.5, 1000, 'asimétrico', 'https://www.theatrecrafts.com/archive/documents/iriscyc.pdf', 'Strand Iris 1', ['light.cyc', 'light.ground-row', 'light.strip'], []],
     ['generic.cyc-4x1k', 'cyc', 'Ciclorama 4 celdas 4 × 1 kW', 'Cyc light, 4 cells, 4 × 1 kW', 28.5, 4000, 'asimétrico', 'https://www.theatrecrafts.com/archive/documents/iriscyc.pdf', 'Strand Iris 4', ['light.cyc', 'light.ground-row', 'light.strip'], []],
@@ -50,8 +50,8 @@ const GENERIC_FIXTURES: FixtureModel[] = (
     ['generic.blinder-4', 'par', 'Blinder 4 × 650 W', 'Blinder 4 × 650 W', 4, 2600, 'DWE', 'https://www.artsound.gr/product/general-electric-blinder-black-4-lamps-dwe-par-36-120v-650w/', 'GE 4 × DWE PAR 36; de una tienda', ['light.blinder'], []],
     ['generic.blinder-8', 'par', 'Blinder 8 × 650 W', 'Blinder 8 × 650 W', 11, 5200, 'DWE', 'https://bekafun.com/en/a/2788288/dap-30774-stage-blinder-8-black-dmx-bulb-120v-650w-dwe', 'DAP Stage Blinder 8; de una tienda', ['light.blinder'], []],
     // Followspots.
-    ['generic.followspot-575', 'followspot', 'Seguidor 575 W MSD', 'Followspot 575 W MSD', 16, 575, '10,5-22,5°', 'https://www.robertjuliat.com/Product_Specifications/Fiches_EN/Standard/DSEN097_1124D.pdf', 'Robert Juliat Buxie', ['light.followspot'], []],
-    ['generic.followspot-1200', 'followspot', 'Seguidor 1200 W HMI', 'Followspot 1200 W HMI', null, 1200, '7-14,5°', 'https://www.imlight.ru/files/PDF/svet/RJ/SLEDYASHIE/SUPER_KORRIGAN/super_korrigan-1149_tehnicheskaya_dokumentaciya_en.pdf', 'Robert Juliat Super Korrigan; la ficha no deja claro el peso del cuerpo', ['light.followspot'], []],
+    ['generic.followspot-575', 'followspot', 'Seguidor 575 W MSD', 'Followspot 575 W MSD', 16, 700, '10,5-22,5°', 'https://www.robertjuliat.com/Product_Specifications/Fiches_EN/Standard/DSEN097_1124D.pdf', 'Robert Juliat Buxie; potencia estimada con la fuente, la ficha solo da la lámpara de 575 W', ['light.followspot'], []],
+    ['generic.followspot-1200', 'followspot', 'Seguidor 1200 W HMI', 'Followspot 1200 W HMI', 33, 1300, '7-14,5°', 'https://www.imlight.ru/files/PDF/svet/RJ/SLEDYASHIE/SUPER_KORRIGAN/super_korrigan-1149_tehnicheskaya_dokumentaciya_en.pdf', 'Robert Juliat Super Korrigan; peso: la mayor de las dos cifras de la ficha (24 y 33 kg); potencia: consumo de un seguidor HMI 1200 con corrección del factor de potencia (DTS Moon 1200, 1300 VA)', ['light.followspot'], []],
     ['generic.followspot-led', 'followspot', 'Seguidor LED 600 W', 'Followspot LED 600 W', 40, 600, '13-24°', 'https://www.robertjuliat.com/Product_Specifications/Fiches_EN/Standard/DSEN291_1469.pdf', 'Robert Juliat Alice', ['light.followspot'], []],
   ] as const
 )
@@ -154,7 +154,7 @@ export const FIXTURES: FixtureModel[] = [
   { id: 'altman.zipstrip-4', brand: 'Altman', model: 'Zip Strip ZS-4', kind: 'strip', weightKg: 27, powerW: 750, beam: 'abierto', source: `${ALTMAN}/2020/08/ZipStripData.pdf`, note: 'Potencia por circuito' },
   { id: 'altman.econocyc', brand: 'Altman', model: 'EconoCyc', kind: 'cyc', weightKg: 4.3, powerW: 2000, beam: 'asimétrico', source: `${ALTMAN}/2016/04/EconoCyc.pdf` },
   { id: 'rj.614sx', brand: 'Robert Juliat', model: '614SX', kind: 'ellipsoidal', weightKg: 13, powerW: 1200, beam: '16-35°', source: 'https://www.robertjuliat.com/Product_Specifications/Fiches_EN/Standard/DSEN049_614SX.pdf', note: '1000/1200 W; 695 × 330 × 415 mm' },
-  { id: 'rj.merlin-1515', brand: 'Robert Juliat', model: 'Merlin 1515', kind: 'followspot', weightKg: 76, powerW: 2500, beam: 'zoom', source: 'https://www.robertjuliat.com/Product_Specifications/Fiches_EN/Standard/DSEN226_1515.pdf', note: 'HMI de 2500 W' },
+  { id: 'rj.merlin-1515', brand: 'Robert Juliat', model: 'Merlin 1515', kind: 'followspot', weightKg: 76, powerW: 3000, beam: 'zoom', source: 'https://www.robertjuliat.com/Product_Specifications/Fiches_EN/Standard/DSEN226_1515.pdf', note: 'HMI de 2500 W; la potencia es el consumo de la fuente de 2500 W de Robert Juliat (3000 VA), no la de la lámpara' },
   ...GENERIC_FIXTURES,
 ];
 

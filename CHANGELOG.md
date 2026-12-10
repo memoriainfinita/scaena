@@ -12,7 +12,8 @@ The file format is now version 3; version 1 and 2 files open and are migrated. A
 
 ### Changed
 
-- The four earlier generics (PAR 64, PAR 56, Fresnel 2 kW, PC 1 kW) keep their ids and now have sources; the Fresnel 2 kW has a weight and the PC 1 kW its beam range.
+- The four earlier generics (PAR 64, PAR 56, Fresnel 2 kW, PC 1 kW) keep their ids and now have sources; the Fresnel 2 kW has a weight and the PC 1 kW its beam range. The PAR 64 weighs 2.4 kg (was 3.6) and the PAR 56 1.6 kg (was 2), from housing weights.
+- Followspots with a discharge lamp count what they draw through their power supply, not the lamp: the Robert Juliat Merlin 1515 is 3000 W (was 2500).
 
 ## 0.2.0 (2026-11-19)
 
