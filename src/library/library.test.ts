@@ -68,6 +68,22 @@ describe('models', () => {
     for (const id of covered) expect(FIXTURES.some((f) => f.id.startsWith('generic.') && fitsType(f, id)), id).toBe(true);
   });
 
+  test('the European theatre brands are there, each model with a datasheet, a weight and a power, and none marked as an estimate', () => {
+    const brands = ['ADB', 'Strand', 'Selecon', 'Teclumen', 'Spotlight', 'Robert Juliat'];
+    for (const brand of brands) {
+      const models = FIXTURES.filter((f) => f.brand === brand);
+      expect(models.length, brand).toBeGreaterThan(0);
+      for (const f of models) {
+        expect(f.source, f.id).toMatch(/^https?:\/\//);
+        expect(f.weightKg, f.id).toBeGreaterThan(0);
+        expect(f.powerW, f.id).toBeGreaterThan(0);
+        expect(f.estimate, f.id).toBeFalsy();
+      }
+    }
+    expect(fitsType(fixtureById('rj.zep2-661sx2')!, 'light.led-profile')).toBe(true);
+    expect(fitsType(fixtureById('adb.c103')!, 'light.pc')).toBe(true);
+  });
+
   test('a generic reads in the language asked for; a brand model reads brand and model', () => {
     expect(fixtureLabel(fixtureById('generic.ers-750-zoom-25-50')!, 'es')).toBe('Recorte zoom 750 W 25-50°');
     expect(fixtureLabel(fixtureById('generic.ers-750-zoom-25-50')!, 'en')).toBe('Ellipsoidal, zoom, 750 W, 25-50°');

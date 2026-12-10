@@ -8,12 +8,14 @@ The file format is now version 3; version 1 and 2 files open and are migrated. A
 
 - **Generic fixtures:** 38 models without a brand, by family, power and optic: ellipsoidals fixed and zoom (750 W to 2.5 kW), Fresnels and PCs (650 W to 5 kW), PAR 64, 56, 36 and 16, floods and cyc lights, blinders, followspots, and LED fixtures and moving lights by family with typical DMX modes. Each takes the figures of one typical fixture, named in the inspector, with its source (`docs/research/generic-fixtures-2026-12-10.md`).
 - **Optic of an instrument:** lens, angle or lamp (“25/50°”, “CP62”), with suggestions from its model; it draws the beam, and the lists, the PDF and the equipment count show it next to the model.
+- **European theatre brands:** 32 models from their datasheets, next to ETC and Altman: ADB Europe (Fresnels, PCs and the 105 profiles), Strand (SL zooms, Cantata, Quartet), Selecon (Pacific, Acclaim, Rama), Teclumen CURVA, Spotlight Combi and Robert Juliat (713SX2, 310H and 329H, Buxie and Super Korrigan followspots, ZEP2 LED profile, Dalis LED cyc). Sources in `docs/research/european-fixtures-2026-12-10.md`.
 - **Model list by type:** the models that fit the instrument come first, generics before brands; the rest follow.
 
 ### Changed
 
 - The four earlier generics (PAR 64, PAR 56, Fresnel 2 kW, PC 1 kW) keep their ids and now have sources; the Fresnel 2 kW has a weight and the PC 1 kW its beam range. The PAR 64 weighs 2.4 kg (was 3.6) and the PAR 56 1.6 kg (was 2), from housing weights.
-- Followspots with a discharge lamp count what they draw through their power supply, not the lamp: the Robert Juliat Merlin 1515 is 3000 W (was 2500).
+- Followspots with a discharge lamp count what they draw through their power supply, not the lamp: the Robert Juliat Merlin 1515 is 3000 W (was 2500), and the generic 575 W and 1200 W followspots take the 720 W and 1550 W of their datasheets.
+- The generic PC 1 kW takes the Robert Juliat 310HPC (8-63°, 8.5 kg): the 6-46° it had was the 310H Fresnel's.
 
 ## 0.2.0 (2026-11-19)
 

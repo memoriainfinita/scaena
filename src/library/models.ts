@@ -6,6 +6,16 @@ import type { AudioModel, FixtureKind, FixtureModel } from './types.ts';
 
 const ETC_WEIGHTS = 'https://support.etcconnect.com/ETC/Fixtures/Source_Four/Source_Four_ERS_and_HID/Fixture_and_Shipping_Weights_of_Source_Four';
 const ALTMAN = 'https://www.altmanlighting.com/wp-content/uploads';
+/** Archived datasheets of Strand, Selecon and others. */
+const TC = 'https://www.theatrecrafts.com/archive/documents';
+/** A French dealer's copies of Robert Juliat and ADB datasheets. */
+const LABS = 'https://www.la-bs.com/Objets';
+/** A Russian dealer's copies of Robert Juliat datasheets. */
+const IMLIGHT = 'https://www.imlight.ru/files/PDF/svet/RJ';
+const SUPER_KORRIGAN = `${IMLIGHT}/SLEDYASHIE/SUPER_KORRIGAN/super_korrigan-1149_tehnicheskaya_dokumentaciya_en.pdf`;
+const ADB_EUROPE = `${LABS}/F101_dt.pdf`;
+const ADB_105 = `${LABS}/DSN105_dt.pdf`;
+const ADB_105_NOTE = '1000/1200 W; el peso es el que la ficha da para toda la serie Europe 105';
 const OFL = 'https://open-fixture-library.org';
 const OFL_SOURCE = new Map((oflData as unknown as { id: string; source: string }[]).map((f) => [f.id, f.source]));
 /** "Robert Juliat 613SX; peso sin dato": the fixture the figures come from, and the remark about them, if any. */
@@ -34,7 +44,7 @@ const GENERIC_FIXTURES: FixtureModel[] = (
     ['generic.fresnel-2k', 'fresnel', 'Fresnel 2 kW', 'Fresnel 2 kW', 6.8, 2000, '12-57°', 'https://www.bhphotovideo.com/c/product/575718-REG/Arri_551201_T2_Location_Fresnel.html', 'ARRI T2; de una tienda', ['light.fresnel', 'light.hmi'], ['12-57°']],
     ['generic.fresnel-5k', 'fresnel', 'Fresnel 5 kW', 'Fresnel 5 kW', 12, 5000, '10-54°', 'https://arri.com/en/lighting/tungsten/true-blue-t/t5', 'ARRI T5', ['light.fresnel', 'light.hmi'], ['10-54°']],
     ['generic.pc-650', 'pc', 'PC 650 W', 'PC 650 W', 3.5, 650, '4-64°', 'https://www.theatrecrafts.com/archive/documents/selecon_acclaim_pc_230V.pdf', 'Selecon Acclaim PC; peso de una tienda', ['light.pc'], ['4-64°']],
-    ['generic.pc-1k', 'pc', 'PC 1 kW', 'PC 1 kW', 5.5, 1000, '6-46°', 'https://www.archiexpo.com/prod/robert-juliat/product-60942-1284367.html', 'Robert Juliat 310H; peso estimado por los fresneles y PC de 650 W a 2 kW del catálogo', ['light.pc'], ['6-46°']],
+    ['generic.pc-1k', 'pc', 'PC 1 kW', 'PC 1 kW', 8.5, 1000, '8-63°', `${LABS}Multimedia/387/FR/310HPC_ROBERT-JULIAT_dt.pdf`, 'Robert Juliat 310HPC', ['light.pc'], ['8-63°']],
     ['generic.pc-2k', 'pc', 'PC 2 kW', 'PC 2 kW', 7.5, 2000, '4,5-62°', 'https://www.theatrecrafts.com/archive/documents/rama_175_ft_pc__spec_sheet.pdf', 'Selecon Rama 175 PC', ['light.pc'], ['4,5-62°']],
     // PAR cans: the optic is the lamp.
     ['generic.par64', 'par', 'PAR 64 1000 W', 'PAR 64 1000 W', 2.4, 1000, '11-25°', 'https://www.thomann.co.uk/osram_64739_4_par_64_mfl_cp_62.htm', 'Osram CP60, CP61, CP62; peso: carcasa larga Showtec de 1,92 kg, de una tienda, más la lámpara estimada', ['light.par', 'light.par64'], ['CP60', 'CP61', 'CP62']],
@@ -50,8 +60,8 @@ const GENERIC_FIXTURES: FixtureModel[] = (
     ['generic.blinder-4', 'par', 'Blinder 4 × 650 W', 'Blinder 4 × 650 W', 4, 2600, 'DWE', 'https://www.artsound.gr/product/general-electric-blinder-black-4-lamps-dwe-par-36-120v-650w/', 'GE 4 × DWE PAR 36; de una tienda', ['light.blinder'], []],
     ['generic.blinder-8', 'par', 'Blinder 8 × 650 W', 'Blinder 8 × 650 W', 11, 5200, 'DWE', 'https://bekafun.com/en/a/2788288/dap-30774-stage-blinder-8-black-dmx-bulb-120v-650w-dwe', 'DAP Stage Blinder 8; de una tienda', ['light.blinder'], []],
     // Followspots.
-    ['generic.followspot-575', 'followspot', 'Seguidor 575 W MSD', 'Followspot 575 W MSD', 16, 700, '10,5-22,5°', 'https://www.robertjuliat.com/Product_Specifications/Fiches_EN/Standard/DSEN097_1124D.pdf', 'Robert Juliat Buxie; potencia estimada con la fuente, la ficha solo da la lámpara de 575 W', ['light.followspot'], []],
-    ['generic.followspot-1200', 'followspot', 'Seguidor 1200 W HMI', 'Followspot 1200 W HMI', 33, 1300, '7-14,5°', 'https://www.imlight.ru/files/PDF/svet/RJ/SLEDYASHIE/SUPER_KORRIGAN/super_korrigan-1149_tehnicheskaya_dokumentaciya_en.pdf', 'Robert Juliat Super Korrigan; peso: la mayor de las dos cifras de la ficha (24 y 33 kg); potencia: consumo de un seguidor HMI 1200 con corrección del factor de potencia (DTS Moon 1200, 1300 VA)', ['light.followspot'], []],
+    ['generic.followspot-575', 'followspot', 'Seguidor 575 W MSD', 'Followspot 575 W MSD', 16, 720, '10,5-22,5°', `${IMLIGHT}/SLEDYASHIE/BUXIE/buxie-1124d_tehnicheskaya_dokumentaciya_en.pdf`, 'Robert Juliat Buxie; la potencia es el consumo con la fuente', ['light.followspot'], []],
+    ['generic.followspot-1200', 'followspot', 'Seguidor 1200 W HMI', 'Followspot 1200 W HMI', 33, 1550, '7-14,5°', SUPER_KORRIGAN, 'Robert Juliat Super Korrigan; la potencia es el consumo con la fuente, que pesa 24 kg aparte', ['light.followspot'], []],
     ['generic.followspot-led', 'followspot', 'Seguidor LED 600 W', 'Followspot LED 600 W', 40, 600, '13-24°', 'https://www.robertjuliat.com/Product_Specifications/Fiches_EN/Standard/DSEN291_1469.pdf', 'Robert Juliat Alice', ['light.followspot'], []],
   ] as const
 )
@@ -155,6 +165,42 @@ export const FIXTURES: FixtureModel[] = [
   { id: 'altman.econocyc', brand: 'Altman', model: 'EconoCyc', kind: 'cyc', weightKg: 4.3, powerW: 2000, beam: 'asimétrico', source: `${ALTMAN}/2016/04/EconoCyc.pdf` },
   { id: 'rj.614sx', brand: 'Robert Juliat', model: '614SX', kind: 'ellipsoidal', weightKg: 13, powerW: 1200, beam: '16-35°', source: 'https://www.robertjuliat.com/Product_Specifications/Fiches_EN/Standard/DSEN049_614SX.pdf', note: '1000/1200 W; 695 × 330 × 415 mm' },
   { id: 'rj.merlin-1515', brand: 'Robert Juliat', model: 'Merlin 1515', kind: 'followspot', weightKg: 76, powerW: 3000, beam: 'zoom', source: 'https://www.robertjuliat.com/Product_Specifications/Fiches_EN/Standard/DSEN226_1515.pdf', note: 'HMI de 2500 W; la potencia es el consumo de la fuente de 2500 W de Robert Juliat (3000 VA), no la de la lámpara' },
+  { id: 'rj.713sx2', brand: 'Robert Juliat', model: '713SX2', kind: 'ellipsoidal', weightKg: 18, powerW: 2500, beam: '29-50°', source: `${IMLIGHT}/PROFILNUE/LAMPA/700SX2/713sx2_pasport_en.pdf`, note: '2000/2500 W' },
+  { id: 'rj.310hf', brand: 'Robert Juliat', model: '310HF', kind: 'fresnel', weightKg: 7.7, powerW: 1200, beam: '6-46°', source: `${LABS}/310HF_dt.pdf`, note: '1000/1200 W' },
+  { id: 'rj.310hpc', brand: 'Robert Juliat', model: '310HPC', kind: 'pc', weightKg: 8.5, powerW: 1200, beam: '8-63°', source: `${LABS}Multimedia/387/FR/310HPC_ROBERT-JULIAT_dt.pdf`, note: '1000/1200 W; lente plano-convexa' },
+  { id: 'rj.329hf', brand: 'Robert Juliat', model: '329HF', kind: 'fresnel', weightKg: 14, powerW: 2500, beam: '7-49°', source: `${LABS}/329HF_dt.pdf`, note: '2000/2500 W' },
+  { id: 'rj.329hpc', brand: 'Robert Juliat', model: '329HPC', kind: 'pc', weightKg: 14, powerW: 2500, beam: '16-72°', source: `${LABS}/329HPC_dt.pdf`, note: '2000/2500 W; lente plano-convexa' },
+  { id: 'rj.buxie', brand: 'Robert Juliat', model: 'Buxie 1124D', kind: 'followspot', weightKg: 16, powerW: 720, beam: '10,5-22,5°', source: `${IMLIGHT}/SLEDYASHIE/BUXIE/buxie-1124d_tehnicheskaya_dokumentaciya_en.pdf`, note: 'MSD de 575 W; la potencia es el consumo; la fuente aparte pesa 2,8 kg' },
+  { id: 'rj.super-korrigan', brand: 'Robert Juliat', model: 'Super Korrigan 1149', kind: 'followspot', weightKg: 33, powerW: 1550, beam: '7-14,5°', source: SUPER_KORRIGAN, note: 'HMI de 1200 W; la potencia es el consumo; la fuente magnética aparte pesa 24 kg' },
+  { id: 'rj.zep2-661sx2', brand: 'Robert Juliat', model: 'ZEP2 661SX2', kind: 'led', weightKg: 18, powerW: 295, beam: '11-26°', source: 'https://muzcentre.ru/download/pdf/Robert%20Juliat%20ZEP2%20661SX2%20CW.pdf', note: 'LED blanco frío de 300 W; consumo máximo', types: ['light.led-profile', 'light.ellipsoidal', 'light.gobo'] },
+  { id: 'rj.dalis-860', brand: 'Robert Juliat', model: 'Dalis 860', kind: 'led', weightKg: 11, powerW: 285, beam: 'asimétrico', source: 'https://goknight.com/content/documentation/DSEN241_860.pdf', note: 'LED de 8 colores', types: ['light.cyc-led', 'light.cyc', 'light.ground-row'] },
+  // ADB Europe range (Belgium). "PC" here is prism-convex, as in the C103 and C203; the C101 and C201 are plano-convex.
+  { id: 'adb.f101', brand: 'ADB', model: 'Europe F101', kind: 'fresnel', weightKg: 6, powerW: 1200, beam: '13-59°', source: ADB_EUROPE, note: '1000/1200 W' },
+  { id: 'adb.c103', brand: 'ADB', model: 'Europe C103', kind: 'pc', weightKg: 9.6, powerW: 1200, beam: '7-61°', source: ADB_EUROPE, note: '1000/1200 W; prisma-convexa' },
+  { id: 'adb.f201', brand: 'ADB', model: 'Europe F201', kind: 'fresnel', weightKg: 9.6, powerW: 2000, beam: '12-61°', source: ADB_EUROPE },
+  { id: 'adb.c203', brand: 'ADB', model: 'Europe C203', kind: 'pc', weightKg: 12.6, powerW: 2000, beam: '8-58°', source: ADB_EUROPE, note: 'Prisma-convexa' },
+  { id: 'adb.dn105', brand: 'ADB', model: 'Europe DN 105', kind: 'ellipsoidal', weightKg: 14, powerW: 1200, beam: '9-20°', source: ADB_105, note: ADB_105_NOTE },
+  { id: 'adb.ds105', brand: 'ADB', model: 'Europe DS 105', kind: 'ellipsoidal', weightKg: 14, powerW: 1200, beam: '15-31°', source: ADB_105, note: ADB_105_NOTE },
+  { id: 'adb.dw105', brand: 'ADB', model: 'Europe DW 105', kind: 'ellipsoidal', weightKg: 14, powerW: 1200, beam: '15-38°', source: ADB_105, note: ADB_105_NOTE },
+  { id: 'adb.dvw105', brand: 'ADB', model: 'Europe DVW 105', kind: 'ellipsoidal', weightKg: 14, powerW: 1200, beam: '38-57°', source: ADB_105, note: ADB_105_NOTE },
+  // Strand (United Kingdom).
+  { id: 'strand.sl-15-32', brand: 'Strand', model: 'SL 15/32', kind: 'ellipsoidal', weightKg: 7, powerW: 600, beam: '15-32°', source: `${TC}/slcoolzoom_15_32_23_50_datasheetA4.pdf` },
+  { id: 'strand.sl-23-50', brand: 'Strand', model: 'SL 23/50', kind: 'ellipsoidal', weightKg: 6.9, powerW: 600, beam: '23-50°', source: `${TC}/slcoolzoom_15_32_23_50_datasheetA4.pdf` },
+  { id: 'strand.cantata-f', brand: 'Strand', model: 'Cantata F', kind: 'fresnel', weightKg: 5.8, powerW: 1200, beam: '9-44°', source: `${TC}/cantatafpc.pdf`, note: 'Ángulo calculado de los factores de diámetro de la ficha' },
+  { id: 'strand.cantata-pc', brand: 'Strand', model: 'Cantata PC', kind: 'pc', weightKg: 7.2, powerW: 1200, beam: '5-47°', source: `${TC}/cantatafpc.pdf`, note: 'Ángulo calculado de los factores de diámetro de la ficha' },
+  { id: 'strand.quartet-f', brand: 'Strand', model: 'Quartet F', kind: 'fresnel', weightKg: 3.1, powerW: 650, beam: '10-40°', source: `${TC}/quartetmk2_1998.pdf` },
+  { id: 'strand.quartet-pc', brand: 'Strand', model: 'Quartet PC', kind: 'pc', weightKg: 3.3, powerW: 650, beam: '7,5-55,5°', source: `${TC}/quartetmk2_1998.pdf` },
+  // Selecon (New Zealand, now Signify).
+  { id: 'selecon.pacific-14-35', brand: 'Selecon', model: 'Pacific 14-35', kind: 'ellipsoidal', weightKg: 9.8, powerW: 1000, beam: '14-35°', source: `${TC}/pacific_1435.pdf`, note: '600/800 W o 1000 W según la versión' },
+  { id: 'selecon.pacific-23-50', brand: 'Selecon', model: 'Pacific 23-50', kind: 'ellipsoidal', weightKg: 8.7, powerW: 1000, beam: '23-50°', source: `${TC}/pacific_2350.pdf`, note: '600/800 W o 1000 W según la versión' },
+  { id: 'selecon.acclaim-f', brand: 'Selecon', model: 'Acclaim Fresnel', kind: 'fresnel', weightKg: 3.36, powerW: 650, beam: '6-60°', source: `${TC}/Acclaim_Fresnel_SpecSheet.pdf` },
+  { id: 'selecon.acclaim-pc', brand: 'Selecon', model: 'Acclaim PC', kind: 'pc', weightKg: 3.5, powerW: 650, beam: '4-64°', source: `${TC}/selecon_acclaim_pc_230V.pdf` },
+  { id: 'selecon.rama-150-f', brand: 'Selecon', model: 'Rama 150 Fresnel', kind: 'fresnel', weightKg: 5.3, powerW: 1200, beam: '7-50°', source: `${TC}/rama_150_fft_fresnel.pdf`, note: '1000/1200 W' },
+  { id: 'selecon.rama-175-pc', brand: 'Selecon', model: 'Rama 175 PC', kind: 'pc', weightKg: 7.5, powerW: 2000, beam: '4,5-62°', source: `${TC}/rama_175_ft_pc__spec_sheet.pdf` },
+  // Teclumen and Spotlight (Italy): only what their pages give.
+  { id: 'teclumen.curva-pc1200', brand: 'Teclumen', model: 'CURVA PC1200', kind: 'pc', weightKg: 6.4, powerW: 1200, beam: '', source: 'http://spotlights.teclumen.it/en/scheda-prodotto/172/18/curva-pc1200-black.html', note: '1000/1200 W; ángulo sin dato' },
+  { id: 'teclumen.curva-f1200', brand: 'Teclumen', model: 'CURVA F1200 Eco', kind: 'fresnel', weightKg: 5.3, powerW: 1200, beam: '', source: 'https://dhtgroup.vn/product/teclumen-curva-f1200-eco-black/', note: '1000/1200 W; peso de un distribuidor; ángulo sin dato' },
+  { id: 'spotlight.combi-12-pc', brand: 'Spotlight', model: 'Combi 12 PC', kind: 'pc', weightKg: 6.8, powerW: 1200, beam: '', source: 'https://pdf.archiexpo.com/pdf/spotlight/com-12-pc/56998-356907.html', note: '1000/1200 W; peso del catálogo; ángulo sin dato' },
   ...GENERIC_FIXTURES,
 ];
 
