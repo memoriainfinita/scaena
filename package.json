@@ -1,7 +1,7 @@
 {
   "name": "scaena",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Technical riders for live shows in the browser: stage plot, input list, light plot and PDF",
   "license": "GPL-3.0-only",
   "type": "module",
