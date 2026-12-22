@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-22)
 
 The file format is now version 3; version 1 and 2 files open and are migrated. A file saved now does not open in 0.2.0, which says it comes from a newer scaena.
 
