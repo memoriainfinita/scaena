@@ -19,6 +19,8 @@ export const CABLES: Record<SignalType, string[]> = {
   lightControl: ['DMX', 'DMX 5 pin', 'Art-Net', 'sACN'],
   network: ['Ethernet', 'Cat6', 'Fibre'],
   usb: ['USB-A', 'USB-B', 'USB-C', 'USB audio', 'USB MIDI'],
+  midi: ['MIDI DIN', 'MIDI TRS'],
+  rf: ['BNC', 'TNC', 'N'],
 };
 
 export const elementName = (el: PlanElement | undefined): string => (el ? el.label || itemById(el.type.id)?.name[lang.value] || el.type.id : '');
@@ -250,6 +252,7 @@ export function ConnectionsPanel({ show, el }: { show: Show; el: PlanElement }) 
                     {x.el!.ports.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name} · {t(`ports.dir.${p.dir}` as Key)} · {p.channels}
+                        {p.connector ? ` · ${p.connector}` : ''}
                       </option>
                     ))}
                   </select>

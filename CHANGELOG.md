@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+The file format is now version 4; files of versions 1 to 3 open and are migrated. A file saved now does not open in 0.3.0, which says it comes from a newer scaena.
+
+### Added
+
+- **Ports for the whole library:** every item that carries a signal brings the usual ports of its type when placed: electric instruments and wired microphones, keyboards and synths, drum modules and pads, pedals and loopers, amps and cabinets, DJ gear, speakers and wedges, rack devices (DI, splitters, wireless, in-ear, processing, amps), computers, lighting desks and DMX fixtures and effects, video, network and intercom. Each profile follows one representative model where one was checked; models and sources in `docs/research/library-ports-2026-12-22.md`. Items without ports have a reason written down (acoustic instruments, conventional fixtures, furniture…), and a test keeps the library complete.
+- **Connector of a port:** XLR, jack, speakON, RJ45, DMX 5, HDMI and others, with suggestions; the port selectors of a cable show it, and a cable whose ports say the same connector takes it.
+- **MIDI and RF signals**, with their own line style, connectors and place in the Cables report.
+- **New tip:** a cable that joins two different connectors (an adapter is missing, or an amp if it goes to a speaker).
+
+### Changed
+
+- The warning for a shared port counts channels: several cables on a port are fine while their channels fit (two microphones into the 32 inputs of a desk); it warns when they add up to more.
+- A cable with a port of a kind of signal at each end no longer warns that the element does not seem to handle that signal.
+
 ## 0.3.0 (2026-12-22)
 
 The file format is now version 3; version 1 and 2 files open and are migrated. A file saved now does not open in 0.2.0, which says it comes from a newer scaena.

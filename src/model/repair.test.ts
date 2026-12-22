@@ -54,6 +54,14 @@ describe('repairing a show that breaks a limit', () => {
     expect(r.show.elements[id]!.luminaire!.optic).toBe('o'.repeat(40));
   });
 
+  test('a port connector that is too long is cut to 40 characters', () => {
+    const [show, id] = withNote('n');
+    const port = { id: 'pt1', name: 'In', dir: 'in' as const, signal: 'audio' as const, format: '', connector: 'c'.repeat(60), channels: 1, note: '' };
+    const r = repairShow(asSaved({ ...show, elements: { ...show.elements, [id]: { ...show.elements[id]!, ports: [port] } } }))!;
+    expect(r.fixed).toEqual([`elements.${id}.ports.0.connector`]);
+    expect(r.show.elements[id]!.ports[0]!.connector).toBe('c'.repeat(40));
+  });
+
   test('numbers out of range go to the nearest end of it', () => {
     const show = { ...base(), region: { code: 'ES', voltage: 5000, plug: '' }, hospitality: { ...base().hospitality, meals: 1000, dressingRooms: 150 }, contract: { ...base().contract, setLengthMin: 9000 }, setlist: [{ id: 'so1', title: 'x', comment: '', seconds: 90000 }] };
     const r = repairShow(asSaved(show))!;

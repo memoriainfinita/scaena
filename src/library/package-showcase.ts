@@ -54,6 +54,7 @@ export function showcase(): ShowPackage {
   const rack = el('rack.rack', 9300, 1700, 'Rack de escenario', { ...RENTAL, rack: { units: 12, slots: [[bi('Stagebox Midas DL16', 'Midas DL16 stagebox'), 2], [bi('Splitter de monitores', 'Monitor splitter'), 1], [bi('Procesador del PA', 'PA processor'), 1], [bi('Regleta de corriente', 'Power strip'), 1]] } });
   const wl = el('rack.wireless', 9300, 2400, 'Rack inalámbrico', { ...RENTAL, rack: { units: 8, slots: [[bi('Receptor doble inalámbrico', 'Dual wireless receiver'), 1], [bi('Distribuidor de antenas', 'Antenna distributor'), 1]] } });
   const iem = el('rack.iem', 9950, 1000, 'Petacas IEM', RENTAL);
+  const iemAntenna = el('rack.paddle', 9950, 1600, 'Antena IEM', RENTAL);
   const monDesk = el('desk.monitor', 9900, 3800, 'Mesa de monitores', { ...VENUE, ip: '192.168.1.11' });
   const dimmer = el('rack.dimmer', 800, 1000, 'Rack de dimmers', { ...VENUE, ip: '192.168.1.40' });
   const splitter = el('net.dmx-splitter', 800, 1700, 'Splitter DMX', VENUE);
@@ -132,6 +133,8 @@ export function showcase(): ShowPackage {
   link(paR, subR, 'audio', 'Speakon');
   link(desk, fill, 'audio', 'XLR');
   link(soundPc, desk, 'usb', 'USB-B');
+  link(keys, soundPc, 'midi', 'MIDI DIN');
+  link(iem, iemAntenna, 'rf', 'BNC');
 
   // Video.
   link(videoPc, mixer, 'video', 'HDMI');

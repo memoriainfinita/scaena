@@ -125,31 +125,33 @@ test('equipment brings its typical power, it can be changed, and the Power repor
   await expect(table.getByRole('row').last()).toContainText('Total');
 });
 
-test('a cable names the ports it uses, carries several channels and warns when the port is too small @a11y', async ({ page }) => {
+test('a cable names the ports it uses, carries several channels and warns when the port is too small or the connectors differ @a11y', async ({ page }) => {
   await start(page);
   await addLaptop(page);
   await page.getByRole('searchbox', { name: 'Buscar en la biblioteca' }).fill('inyección');
   await page.getByRole('button', { name: /^Añadir Caja de inyección al plano/ }).click();
   await page.getByRole('button', { name: 'Cable o conexión' }).click();
   await page.getByRole('button', { name: 'Audio', exact: true }).click();
-  const els = page.locator('g.el[data-id] .hit');
-  const n = await els.count();
-  const a = (await els.nth(n - 2).boundingBox())!;
-  const b = (await els.nth(n - 1).boundingBox())!;
-  await page.mouse.click(a.x + a.width / 2, a.y + a.height / 2);
-  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  // The two elements just added have the highest ids; the plan draws them in layer order, not in order of addition.
+  const ids = (await page.locator('g.el[data-id]').evaluateAll((gs) => gs.map((g) => g.getAttribute('data-id')!))).sort((x, y) => Number(x.slice(1)) - Number(y.slice(1)));
+  for (const id of ids.slice(-2)) {
+    const box = (await page.locator(`g.el[data-id="${id}"] .hit`).boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  }
   await expect(page.getByRole('heading', { name: 'Conexiones' })).toBeVisible();
-  // The injection box, selected now, gets an input port of two channels.
-  await page.getByRole('button', { name: 'Añadir puerto de entrada' }).click();
-  await page.getByLabel('Canales · Entrada 1', { exact: true }).fill('2');
-  await page.getByLabel('Canales · Entrada 1', { exact: true }).press('Tab');
-  await page.getByLabel(/^Puerto de /).selectOption({ label: 'Entrada 1 · Entrada · 2' });
-  const channels = page.getByLabel(/^Canales · (?!Entrada)/);
+  // The injection box, selected now, comes with its typical ports: a jack input, its thru and an XLR output.
+  await expect(page.getByLabel('Conector del puerto · Entrada', { exact: true })).toHaveValue('Jack 6.35');
+  await page.getByLabel('Canales · Entrada', { exact: true }).fill('2');
+  await page.getByLabel('Canales · Entrada', { exact: true }).press('Tab');
+  await page.getByLabel('Puerto de Caja de inyección').selectOption({ label: 'Entrada · Entrada · 2 · Jack 6.35' });
+  await page.getByLabel('Puerto de Ordenador portátil').selectOption({ label: 'Auriculares · Salida · 2 · Mini-jack' });
+  const channels = page.getByLabel(/^Canales · Ordenador/);
   await channels.fill('4');
   await channels.press('Tab');
   expect((await axe(page)).violations).toEqual([]);
   await page.getByRole('button', { name: /^Avisos/ }).click();
-  await expect(page.getByText(/Un cable lleva 4 canales al puerto «Entrada 1»/)).toBeVisible();
+  await expect(page.getByText(/Un cable lleva 4 canales al puerto «Entrada»/)).toBeVisible();
+  await expect(page.getByText(/une conectores distintos/)).toBeVisible();
 });
 
 test('a desk from the library brings its typical ports, and an empty one is filled with a button @a11y', async ({ page }) => {

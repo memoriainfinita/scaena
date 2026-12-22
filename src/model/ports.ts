@@ -5,12 +5,17 @@ import type { Port, Show, SignalType } from './schema.ts';
 
 /** Formats offered for a port of each signal; the field still takes anything. */
 export const PORT_FORMATS: Record<SignalType, string[]> = {
-  audio: ['Analogue', 'AES/EBU', 'Dante', 'AES50', 'MADI', 'AVB', 'ADAT'],
-  video: ['HDMI', 'SDI', 'DisplayPort', 'NDI', 'SDI 12G'],
-  lightControl: ['DMX', 'sACN', 'Art-Net'],
-  network: ['Ethernet', 'Fibre'],
-  usb: ['USB audio', 'USB MIDI', 'USB data'],
+  audio: ['Analogue', 'Speaker', 'AES/EBU', 'S/PDIF', 'Dante', 'AES50', 'MADI', 'AVB', 'ADAT', 'Intercom', 'Trigger'],
+  video: ['HDMI', 'SDI', 'DisplayPort', 'NDI', 'SDI 12G', 'Ethernet'],
+  lightControl: ['DMX', 'sACN', 'Art-Net', 'ILDA'],
+  network: ['Ethernet', 'Ethernet PoE', 'Dante', 'Fibre'],
+  usb: ['USB audio', 'USB MIDI', 'USB video', 'USB data'],
+  midi: ['MIDI', 'MIDI clock', 'MIDI timecode'],
+  rf: ['UHF', 'VHF', '2.4 GHz', '1.9 GHz DECT'],
 };
+
+/** Connectors offered for a port; the field still takes anything. */
+export const PORT_CONNECTORS: readonly string[] = ['XLR', 'XLR 4', 'Jack 6.35', 'Mini-jack', 'RCA', 'speakON', 'TA4', 'Multipin', '11-pin', 'Euroblock', 'MIDI DIN', 'USB-A', 'USB-B', 'USB-C', 'RJ45', 'etherCON', 'LC', 'BNC', 'F', 'HDMI', 'DisplayPort', 'DMX 5', 'DMX 3', 'DB25'];
 
 /** The name a new port starts with, in the language of the show: "Entrada 1", "Out 2". */
 const PORT_WORDS = { es: { in: 'Entrada', out: 'Salida', io: 'E/S' }, en: { in: 'In', out: 'Out', io: 'I/O' } } as const;
@@ -23,7 +28,7 @@ export function addPort(show: Show, elementId: string, init: Partial<Omit<Port, 
   if (!el) return [show, null];
   const [id, s] = nextId(show, 'pt');
   const dir = init.dir ?? 'out';
-  const port: Port = { name: `${PORT_WORDS[show.lang][dir]} ${el.ports.filter((p) => p.dir === dir).length + 1}`, signal: 'audio', format: '', channels: 1, note: '', ...init, dir, id };
+  const port: Port = { name: `${PORT_WORDS[show.lang][dir]} ${el.ports.filter((p) => p.dir === dir).length + 1}`, signal: 'audio', format: '', connector: '', channels: 1, note: '', ...init, dir, id };
   return [{ ...s, elements: { ...s.elements, [elementId]: { ...el, ports: [...el.ports, port] } } }, port];
 }
 

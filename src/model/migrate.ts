@@ -3,12 +3,15 @@ import { FORMAT_VERSION, parseShow, type Show } from './schema.ts';
 
 type Migration = (raw: Record<string, unknown>) => Record<string, unknown>;
 
-/** Index n - 1 migrates format n to n + 1. Formats 2 and 3 only add optional fields. */
+/** Index n - 1 migrates format n to n + 1. Formats 2 to 4 only add optional fields and values. */
 export const MIGRATIONS: Migration[] = [
   // 1 to 2: ports, desks, per-desk assignments and multichannel connections, all optional; nothing to rewrite.
   (raw) => raw,
   // 2 to 3: the optic of a luminaire, optional; nothing to rewrite. The version moves so that an older scaena refuses
   // the file as newer instead of opening it and dropping the optic.
+  (raw) => raw,
+  // 3 to 4: the connector of a port and the MIDI and RF signals; nothing to rewrite. An older scaena refuses the file
+  // instead of dropping the connectors or failing on a signal it does not know.
   (raw) => raw,
 ];
 

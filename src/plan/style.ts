@@ -8,6 +8,8 @@ export const LINK_STYLE: Record<SignalType, { stroke: string; dash: string }> = 
   lightControl: { stroke: '#b36b00', dash: '10 4 2 4' },
   network: { stroke: '#3a6e1a', dash: '2 5' },
   usb: { stroke: '#8a2a2a', dash: '6 3 1 3' },
+  midi: { stroke: '#4a4a9a', dash: '4 2' },
+  rf: { stroke: '#6b5a2a', dash: '12 3 2 3 2 3' },
 };
 
 /** The dash of a link: its signal's, or short dots for a wireless one. */

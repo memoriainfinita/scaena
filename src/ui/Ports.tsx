@@ -3,7 +3,7 @@ import { addElementPort, fillElementPorts, removeElementPort, setElementPort } f
 import { t, type Key } from '../i18n/index.ts';
 import { hasLibraryPorts } from '../library/ports-data.ts';
 import { SIGNALS } from '../model/connections.ts';
-import { PORT_FORMATS } from '../model/ports.ts';
+import { PORT_CONNECTORS, PORT_FORMATS } from '../model/ports.ts';
 import type { PlanElement, Port } from '../model/schema.ts';
 
 const DIRS: Port['dir'][] = ['in', 'out', 'io'];
@@ -32,7 +32,8 @@ export function PortsPanel({ el }: { el: PlanElement }) {
                 </option>
               ))}
             </select>
-            <input class="input" list={`formats-${p.signal}`} aria-label={tag('ports.format')} value={p.format} maxLength={40} onChange={(e) => setElementPort(el.id, p.id, { format: (e.currentTarget as HTMLInputElement).value })} />
+            <input class="input" list={`formats-${p.signal}`} aria-label={tag('ports.format')} title={t('ports.format')} value={p.format} maxLength={40} onChange={(e) => setElementPort(el.id, p.id, { format: (e.currentTarget as HTMLInputElement).value })} />
+            <input class="input" list="port-connectors" aria-label={tag('ports.connector')} title={t('ports.connector')} placeholder={t('ports.connector')} value={p.connector} maxLength={40} onChange={(e) => setElementPort(el.id, p.id, { connector: (e.currentTarget as HTMLInputElement).value })} />
             <input
               class="input mono"
               type="number"
@@ -68,6 +69,11 @@ export function PortsPanel({ el }: { el: PlanElement }) {
           {t('ports.addOut')}
         </button>
       </div>
+      <datalist id="port-connectors">
+        {PORT_CONNECTORS.map((x) => (
+          <option key={x} value={x} />
+        ))}
+      </datalist>
       {SIGNALS.map((s) => (
         <datalist key={s} id={`formats-${s}`}>
           {PORT_FORMATS[s].map((x) => (

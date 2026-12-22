@@ -198,14 +198,14 @@ describe('format', () => {
   test('rejects a missing, newer or unreadable format', () => {
     expect(() => loadShow(null)).toThrow(UnsupportedFormat);
     expect(() => loadShow({ name: 'x' })).toThrow(UnsupportedFormat);
-    expect(() => loadShow({ ...newShow('x'), formatVersion: 4 })).toThrow(/newer/);
+    expect(() => loadShow({ ...newShow('x'), formatVersion: 5 })).toThrow(/newer/);
   });
 
-  test('a format 1 file loads as format 3 with the new fields at their defaults', () => {
+  test('a format 1 file loads as format 4 with the new fields at their defaults', () => {
     const old: Record<string, unknown> = { ...newShow('Antiguo'), formatVersion: 1 };
     delete old.desks;
     const show = loadShow(old);
-    expect(show.formatVersion).toBe(3);
+    expect(show.formatVersion).toBe(4);
     expect(show.desks).toEqual([]);
     expect(show.name).toBe('Antiguo');
   });
@@ -218,8 +218,22 @@ describe('format', () => {
     const raw = JSON.parse(JSON.stringify({ ...s, formatVersion: 2 })) as Record<string, unknown>;
     for (const e of Object.values(raw.elements as Record<string, { luminaire?: Record<string, unknown> }>)) if (e.luminaire) delete e.luminaire.optic;
     const show = loadShow(raw);
-    expect(show.formatVersion).toBe(3);
+    expect(show.formatVersion).toBe(4);
     expect(Object.values(show.elements).find((e) => e.luminaire)?.luminaire?.optic).toBe('');
+  });
+});
+
+describe('format 4', () => {
+  test('a format 3 port without connector loads with an empty one', () => {
+    let s = newShow('Puertos');
+    let el;
+    [s, el] = addElement(s, { type: { id: 'pedal.drive', version: 1 }, x: 0, y: 0, layerId: 'l-audio' });
+    s = updateElement(s, el.id, { ports: [{ id: 'pt1', name: 'In', dir: 'in', signal: 'audio', format: '', connector: 'Jack 6.35', channels: 1, note: '' }] });
+    const raw = JSON.parse(JSON.stringify({ ...s, formatVersion: 3 })) as Record<string, unknown>;
+    for (const e of Object.values(raw.elements as Record<string, { ports: Record<string, unknown>[] }>)) for (const p of e.ports) delete p.connector;
+    const show = loadShow(raw);
+    expect(show.formatVersion).toBe(4);
+    expect(show.elements[el.id]!.ports[0]!.connector).toBe('');
   });
 });
 

@@ -139,7 +139,7 @@ export interface PackageChannel {
 export interface PackageLink {
   from: number;
   to: number;
-  signal: 'audio' | 'video' | 'lightControl' | 'network' | 'usb';
+  signal: 'audio' | 'video' | 'lightControl' | 'network' | 'usb' | 'midi' | 'rf';
   connector?: string;
   /** A radio link: no cable, no length. */
   wireless?: boolean;

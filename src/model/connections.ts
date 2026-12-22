@@ -3,10 +3,10 @@ import { nextId } from './ids.ts';
 import type { Connection, Show } from './schema.ts';
 
 export type SignalType = Connection['signal'];
-export const SIGNALS: readonly SignalType[] = ['audio', 'video', 'lightControl', 'network', 'usb'];
+export const SIGNALS: readonly SignalType[] = ['audio', 'video', 'lightControl', 'network', 'usb', 'midi', 'rf'];
 
 /** The connector a new connection of each type starts with; the user edits it. */
-export const DEFAULT_CONNECTOR: Record<SignalType, string> = { audio: 'XLR', video: 'HDMI', lightControl: 'DMX', network: 'Ethernet', usb: 'USB-B' };
+export const DEFAULT_CONNECTOR: Record<SignalType, string> = { audio: 'XLR', video: 'HDMI', lightControl: 'DMX', network: 'Ethernet', usb: 'USB-B', midi: 'MIDI DIN', rf: 'BNC' };
 
 /** Adds a connection; null when it would link an element to itself or point at a missing one. Several cables between the same pair are allowed (the `cableTwin` rule flags the identical ones). */
 export function addConnection(show: Show, from: string, to: string, signal: SignalType, connector = DEFAULT_CONNECTOR[signal]): [Show, Connection | null] {
@@ -16,10 +16,17 @@ export function addConnection(show: Show, from: string, to: string, signal: Sign
   return [{ ...s, connections: { ...s.connections, [id]: c } }, c];
 }
 
+/** Changes a connection. Choosing a port at either end, when both ends then declare the same connector, gives the cable that connector. */
 export function updateConnection(show: Show, id: string, patch: Partial<Omit<Connection, 'id' | 'from' | 'to'>>): Show {
   const c = show.connections[id];
   if (!c) return show;
-  return { ...show, connections: { ...show.connections, [id]: { ...c, ...patch } } };
+  const next = { ...c, ...patch };
+  if (('fromPortId' in patch || 'toPortId' in patch) && !('connector' in patch)) {
+    const a = show.elements[next.from]?.ports.find((p) => p.id === next.fromPortId)?.connector.trim() ?? '';
+    const b = show.elements[next.to]?.ports.find((p) => p.id === next.toPortId)?.connector.trim() ?? '';
+    if (a && a.toLowerCase() === b.toLowerCase()) next.connector = a;
+  }
+  return { ...show, connections: { ...show.connections, [id]: next } };
 }
 
 export function removeConnection(show: Show, id: string): Show {

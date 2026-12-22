@@ -191,6 +191,7 @@ function PortSelect({ el, value, label, onPick }: { el: PlanElement | undefined;
       {el.ports.map((p) => (
         <option key={p.id} value={p.id}>
           {p.name} · {t(`ports.dir.${p.dir}` as Key)} · {p.channels}
+          {p.connector ? ` · ${p.connector}` : ''}
         </option>
       ))}
     </select>

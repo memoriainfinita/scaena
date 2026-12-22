@@ -4,7 +4,7 @@ import * as v from 'valibot';
 import { isCleanMarkup, MAX_SVG_BYTES } from '../library/svg-clean.ts';
 import { LIMITS } from './limits.ts';
 
-export const FORMAT_VERSION = 3;
+export const FORMAT_VERSION = 4;
 
 const id = v.pipe(v.string(), v.minLength(1), v.maxLength(64));
 const mm = v.pipe(v.number(), v.finite());
@@ -16,7 +16,7 @@ export const Lang = v.picklist(['es', 'en']);
 export const Module = v.picklist(['audio', 'lights', 'computers', 'video', 'room', 'power', 'document', 'production']);
 export const Subject = v.picklist(['stage', 'audio', 'lights', 'electrical', 'control', 'notes', 'background', 'custom']);
 export const SuppliedBy = v.picklist(['band', 'venue', 'rental', 'unset']);
-export const SignalType = v.picklist(['audio', 'video', 'lightControl', 'network', 'usb']);
+export const SignalType = v.picklist(['audio', 'video', 'lightControl', 'network', 'usb', 'midi', 'rf']);
 
 export const TypeRef = v.object({ id: v.pipe(v.string(), v.minLength(1), v.maxLength(80)), version: v.pipe(v.number(), v.integer(), v.minValue(1)) });
 const Point = v.object({ x: mm, y: mm });
@@ -88,6 +88,8 @@ export const Port = v.object({
   signal: SignalType,
   /** Short free text with suggestions: analogue, AES, Dante, MADI, USB, HDMI, SDI, DMX... */
   format: text(40),
+  /** The physical connector, as free text with suggestions: XLR, Jack 6.35, speakON, RJ45, DMX 5... Empty when not said. */
+  connector: text(40),
   channels: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(512)), 1),
   note: text(120),
 });

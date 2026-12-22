@@ -52,6 +52,7 @@ export type RuleId =
   | 'cableTwin'
   | 'portChannels'
   | 'portShared'
+  | 'portConnector'
   | 'portSignal'
   | 'portDirection'
   | 'stereoChannelsOdd'
@@ -115,6 +116,7 @@ export const SEVERITY_OF: Record<RuleId, Severity> = {
   cableTwin: 'tip',
   portChannels: 'warning',
   portShared: 'warning',
+  portConnector: 'tip',
   portSignal: 'warning',
   portDirection: 'warning',
   stereoChannelsOdd: 'warning',
@@ -373,16 +375,36 @@ const portChannels: Rule = (show) =>
       .map((x) => issue('portChannels', { kind: 'element', id: x.el.id }, { name: elName(x.el), port: x.port.name, channels: n, max: x.port.channels }, undefined, `${c.id}:${x.end}`));
   });
 
+/** A port stands for a group of sockets ("Inputs 32", "Network 8"): it is overbooked when its cables carry more channels than it has. */
 const portShared: Rule = (show) => {
-  const uses = new Map<string, number>();
-  for (const c of Object.values(show.connections)) for (const x of portEnds(show, c)) uses.set(`${x.el.id}:${x.port.id}`, (uses.get(`${x.el.id}:${x.port.id}`) ?? 0) + 1);
-  return [...uses].flatMap(([key, n]) => {
-    if (n < 2) return [];
+  const uses = new Map<string, { n: number; used: number }>();
+  for (const c of Object.values(show.connections)) {
+    for (const x of portEnds(show, c)) {
+      const key = `${x.el.id}:${x.port.id}`;
+      const u = uses.get(key) ?? { n: 0, used: 0 };
+      uses.set(key, { n: u.n + 1, used: u.used + (c.channels ?? c.lines) });
+    }
+  }
+  return [...uses].flatMap(([key, u]) => {
     const [elId, portId] = key.split(':') as [string, string];
     const el = show.elements[elId]!;
-    return [issue('portShared', { kind: 'element', id: elId }, { name: elName(el), port: el.ports.find((p) => p.id === portId)!.name, n }, undefined, portId)];
+    const port = el.ports.find((p) => p.id === portId)!;
+    if (u.n < 2 || u.used <= port.channels) return [];
+    return [issue('portShared', { kind: 'element', id: elId }, { name: elName(el), port: port.name, n: u.n, used: u.used, max: port.channels }, undefined, portId)];
   });
 };
+
+/** The two ends of a cable declare different connectors: an adapter, or a line output going to a speaker input. */
+const portConnector: Rule = (show) =>
+  Object.values(show.connections).flatMap((c) => {
+    const ends = portEnds(show, c);
+    if (ends.length < 2) return [];
+    const [a, b] = ends as [(typeof ends)[number], (typeof ends)[number]];
+    const ca = a.port.connector.trim();
+    const cb = b.port.connector.trim();
+    if (!ca || !cb || ca.toLowerCase() === cb.toLowerCase()) return [];
+    return [issue('portConnector', { kind: 'element', id: a.el.id }, { name: elName(a.el), port: a.port.name, connector: ca, other: elName(b.el), otherPort: b.port.name, otherConnector: cb }, undefined, c.id)];
+  });
 
 const portSignal: Rule = (show) =>
   Object.values(show.connections).flatMap((c) =>
@@ -582,7 +604,7 @@ const cableTwin: Rule = (show) => {
   return out;
 };
 
-export const RULES: Record<RuleId, Rule> = { cableTwin, portChannels, portShared, portSignal, portDirection, stereoChannelsOdd, deskNumberRepeated, channelNotCabled, outputNotCabled, dmxChainLong, networkLoop, universeRepeated, dmxBeyond, portTaken, portRange, patchMismatch, cableLinesShort, stageCrossing, duplicatePatch, connectionMismatch, cableTooLong, ipDuplicate, timeFormat, stereoPairOdd, channelUnnamed, channelGaps, danglingSource, sourceWithoutChannel, monitorOrder, wedgeMismatch, unmarkedSupplier, outletUnmarked, dmxOverlap, dimmerOverload, unitsDuplicated, phaseBreaker, mountOverload, luminaireMissing, noContact, noDate, programOs };
+export const RULES: Record<RuleId, Rule> = { cableTwin, portChannels, portShared, portConnector, portSignal, portDirection, stereoChannelsOdd, deskNumberRepeated, channelNotCabled, outputNotCabled, dmxChainLong, networkLoop, universeRepeated, dmxBeyond, portTaken, portRange, patchMismatch, cableLinesShort, stageCrossing, duplicatePatch, connectionMismatch, cableTooLong, ipDuplicate, timeFormat, stereoPairOdd, channelUnnamed, channelGaps, danglingSource, sourceWithoutChannel, monitorOrder, wedgeMismatch, unmarkedSupplier, outletUnmarked, dmxOverlap, dimmerOverload, unitsDuplicated, phaseBreaker, mountOverload, luminaireMissing, noContact, noDate, programOs };
 
 const RANK: Record<Severity, number> = { error: 0, warning: 1, tip: 2 };
 

@@ -7,7 +7,7 @@ import { addElement, updateElement } from '../model/ops.ts';
 import type { Port, Show } from '../model/schema.ts';
 import { RULES } from './rules.ts';
 
-const port = (id: string, over: Partial<Port> = {}): Port => ({ id, name: id, dir: 'out', signal: 'audio', format: '', channels: 2, note: '', ...over });
+const port = (id: string, over: Partial<Port> = {}): Port => ({ id, name: id, dir: 'out', signal: 'audio', format: '', connector: '', channels: 2, note: '', ...over });
 
 /** A pedalboard with an output port and a desk with an input port, joined by one cable. */
 function linked(): { show: Show; pedal: string; desk: string; cable: string } {
@@ -36,12 +36,37 @@ describe('port rules', () => {
     expect(issues[0]).toMatchObject({ vars: { port: 'out1', channels: 4, max: 2 } });
   });
 
-  test('a port used by two connections', () => {
+  test('a port whose cables carry more channels than it has', () => {
     const { show, pedal, desk } = linked();
     const [next, other] = addConnection(show, pedal, desk, 'usb');
     expect(other).not.toBeNull();
     const shared = updateConnection(next, other!.id, { fromPortId: 'out1' });
-    expect(RULES.portShared(shared)).toHaveLength(1);
+    const issues = RULES.portShared(shared);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatchObject({ vars: { port: 'out1', n: 2, used: 3, max: 2 } });
+  });
+
+  test('a group of sockets shared by cables that fit says nothing', () => {
+    const { show, pedal, desk } = linked();
+    const [next, other] = addConnection(show, pedal, desk, 'audio');
+    const both = updateConnection(next, other!.id, { fromPortId: 'out2', toPortId: 'in1', channels: 2 });
+    expect(RULES.portShared(both)).toEqual([]);
+    expect(RULES.portShared(updateConnection(both, other!.id, { channels: 7 }))).toHaveLength(1);
+  });
+
+  test('a cable joining two different connectors is a tip, and the same connector fills the cable', () => {
+    const { show, pedal, desk, cable } = linked();
+    const xlr = updateElement(show, pedal, { ports: [port('out1', { connector: 'XLR' }), port('out2')] });
+    expect(RULES.portConnector(updateElement(xlr, desk, { ports: [port('in1', { dir: 'in', channels: 8, connector: 'xlr' })] }))).toEqual([]);
+    const speaker = updateElement(xlr, desk, { ports: [port('in1', { dir: 'in', channels: 8, connector: 'speakON' })] });
+    const tips = RULES.portConnector(speaker);
+    expect(tips).toHaveLength(1);
+    expect(tips[0]).toMatchObject({ vars: { connector: 'XLR', otherConnector: 'speakON' } });
+    expect(RULES.portConnector(xlr)).toEqual([]);
+    const same = updateElement(xlr, desk, { ports: [port('in1', { dir: 'in', channels: 8, connector: 'XLR' })] });
+    const unset = updateConnection(same, cable, { connector: 'Jack', toPortId: null });
+    expect(updateConnection(unset, cable, { toPortId: 'in1' }).connections[cable]!.connector).toBe('XLR');
+    expect(updateConnection(unset, cable, { toPortId: 'in1', connector: 'Cat6' }).connections[cable]!.connector).toBe('Cat6');
   });
 
   test('a port that does not carry the signal, or points the wrong way', () => {

@@ -6,13 +6,15 @@ import type { PlanElement, SignalType } from './schema.ts';
 const VIDEO_IDS = new Set(['control.videomixer', 'control.tablet']);
 const LIGHT_CONTROL_IDS = new Set(['control.lightdesk', 'net.dmx-splitter', 'net.artnet']);
 
-/** True when the element plausibly takes part in that kind of signal. Network is not judged. */
+/** True when the element plausibly takes part in that kind of signal: it declares a port of it, or its kind does. Network is not judged. */
 export function handlesSignal(el: PlanElement, signal: SignalType): boolean {
   if (signal === 'network' || signal === 'usb') return true;
+  if (el.ports.some((p) => p.signal === signal)) return true;
   const it = itemById(el.type.id);
   if (!it) return true;
   const fns = el.computer?.functions ?? [];
-  if (signal === 'audio') return it.layer === 'audio' || fns.includes('sound') || (it.suggestedChannels?.length ?? 0) > 0 || it.category === 'rack';
+  if (signal === 'rf') return it.category === 'rack' || it.category === 'monitor' || it.category === 'mic' || it.category === 'video';
+  if (signal === 'audio' || signal === 'midi') return it.layer === 'audio' || fns.includes('sound') || (it.suggestedChannels?.length ?? 0) > 0 || it.category === 'rack';
   if (signal === 'video') return it.category === 'video' || VIDEO_IDS.has(it.id) || fns.includes('video');
   return it.layer === 'lights' || LIGHT_CONTROL_IDS.has(it.id) || fns.includes('lights') || it.category === 'rack';
 }
@@ -22,6 +24,7 @@ const MAX_M: [string, number][] = [
   ['hdmi', 15],
   ['displayport', 15],
   ['usb', 5],
+  ['midi', 15],
   ['sdi', 100],
   ['dmx', 300],
   ['xlr', 100],
