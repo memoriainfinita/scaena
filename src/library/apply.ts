@@ -10,6 +10,7 @@ import type { Computer, Connection, InputChannel, Mount, Output, PlanElement, Sh
 import { defaultSetlistKind } from '../model/production.ts';
 import { templateForPackage } from '../document/sections.ts';
 import { itemById } from './items.ts';
+import { fillPortsFromLibrary } from './ports-data.ts';
 import { audioById, fixtureById } from './models.ts';
 import { translatePackageText } from './translate.ts';
 import type { Bilingual, ShowPackage } from './types.ts';
@@ -47,7 +48,9 @@ export function showFromPackage(pkg: ShowPackage, name: string, lang: 'es' | 'en
       ...(pe.size ? { width: pe.size.w, depth: pe.size.d, height: pe.size.height ?? null } : {}),
       notes: pe.notes ? translateBilingual(pe.notes, lang) : '',
     });
-    placed.push(el);
+    // The usual ports of its kind, as when the element is placed from the library.
+    show = fillPortsFromLibrary(show, el.id);
+    placed.push({ ...el, ports: show.elements[el.id]!.ports });
   }
   const channels: Record<string, InputChannel> = {};
   const channelIds: string[] = [];

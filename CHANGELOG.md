@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The examples bring the library's ports on their equipment, as when it is placed by hand; only the full showcase had them, and only on its desks and stagebox.
+
+### Fixed
+
+- A port in the inspector takes three rows (name, channels and remove; direction and signal; format and connector): with the connector field its seven controls on one line were squeezed until none could be read.
+
 ## 0.4.0 (2026-12-22)
 
 The file format is now version 4; files of versions 1 to 3 open and are migrated. A file saved now does not open in 0.3.0, which says it comes from a newer scaena.

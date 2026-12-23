@@ -11,7 +11,6 @@ import { addElement, groupElements, updateElement } from '../model/ops.ts';
 import { addPort } from '../model/ports.ts';
 import type { Show } from '../model/schema.ts';
 import { validate } from '../validate/rules.ts';
-import { fillPortsFromLibrary } from './ports-data.ts';
 import { addContacts, addNotes, addSchedule, addSetlist, BAND, bi, build, mount, PERSON, setElectrical, VENUE } from './packages-data.ts';
 import { SHOWCASE_LOGO_PNG, SHOWCASE_PLAN_PNG } from './showcase-assets.ts';
 import { cleanSvg } from './svg-clean.ts';
@@ -333,19 +332,16 @@ export function showcase(): ShowPackage {
       }
       for (const o of Object.values(show.outputs).filter((x) => x.kind === 'wedge' || x.kind === 'iem')) show = setOutputDesk(show, o.id, monitors.id);
 
-      // Ports: what the stagebox and the desks take in and put out, and the cables that name the port they use.
-      show = fillPortsFromLibrary(show, id(sb));
-      show = fillPortsFromLibrary(show, id(desk));
-      const [with_aesFoh, aesFoh] = addPort(show, id(desk), { name: tx(bi('Enlace AES50', 'AES50 link')), dir: 'io', format: 'AES50', channels: 48 });
+      // Ports: the stagebox and the desks have the library's; the links between them, and the cables that name the port they use.
+      const [with_aesFoh, aesFoh] = addPort(show, id(desk), { name: tx(bi('Enlace AES50', 'AES50 link')), dir: 'io', format: 'AES50', connector: 'etherCON', channels: 48 });
       show = with_aesFoh;
-      const [with_usbPort, usbPort] = addPort(show, id(desk), { name: 'USB', dir: 'io', signal: 'usb', format: 'USB audio', channels: 2 });
+      const [with_usbPort, usbPort] = addPort(show, id(desk), { name: 'USB', dir: 'io', signal: 'usb', format: 'USB audio', connector: 'USB-B', channels: 2 });
       show = with_usbPort;
-      const [with_aesMon, aesMon] = addPort(show, id(monDesk), { name: tx(bi('Enlace AES50', 'AES50 link')), dir: 'io', format: 'AES50', channels: 48 });
+      const [with_aesMon, aesMon] = addPort(show, id(monDesk), { name: tx(bi('Enlace AES50', 'AES50 link')), dir: 'io', format: 'AES50', connector: 'etherCON', channels: 48 });
       show = with_aesMon;
-      show = addPort(show, id(monDesk), { name: tx(bi('Salidas', 'Outputs')), dir: 'out', format: 'Analogue', channels: 12 })[0];
-      const [with_rackFoh, rackFoh] = addPort(show, id(rack), { name: tx(bi('AES50 a FOH', 'AES50 to FOH')), dir: 'out', format: 'AES50', channels: 16 });
+      const [with_rackFoh, rackFoh] = addPort(show, id(rack), { name: tx(bi('AES50 a FOH', 'AES50 to FOH')), dir: 'out', format: 'AES50', connector: 'etherCON', channels: 16 });
       show = with_rackFoh;
-      const [with_rackMon, rackMon] = addPort(show, id(rack), { name: tx(bi('AES50 a monitores', 'AES50 to monitors')), dir: 'out', format: 'AES50', channels: 16 });
+      const [with_rackMon, rackMon] = addPort(show, id(rack), { name: tx(bi('AES50 a monitores', 'AES50 to monitors')), dir: 'out', format: 'AES50', connector: 'etherCON', channels: 16 });
       show = with_rackMon;
       show = updateConnection(show, cable(rack, desk).id, { fromPortId: rackFoh!.id, toPortId: aesFoh!.id, channels: 16, lines: 16 });
       show = updateConnection(show, cable(rack, monDesk).id, { fromPortId: rackMon!.id, toPortId: aesMon!.id, channels: 16, lines: 16 });
