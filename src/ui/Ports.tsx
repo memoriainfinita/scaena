@@ -16,24 +16,8 @@ export function PortsPanel({ el }: { el: PlanElement }) {
       {el.ports.map((p) => {
         const tag = (k: Key) => `${t(k)} · ${p.name}`;
         return (
-          <div class="sub wrap" key={p.id}>
-            <input class="input" aria-label={tag('ports.name')} value={p.name} maxLength={60} onChange={(e) => setElementPort(el.id, p.id, { name: (e.currentTarget as HTMLInputElement).value })} />
-            <select class="input" aria-label={tag('ports.dir')} value={p.dir} onChange={(e) => setElementPort(el.id, p.id, { dir: (e.currentTarget as HTMLSelectElement).value as Port['dir'] })}>
-              {DIRS.map((d) => (
-                <option key={d} value={d}>
-                  {t(`ports.dir.${d}` as Key)}
-                </option>
-              ))}
-            </select>
-            <select class="input" aria-label={tag('connections.signal')} value={p.signal} onChange={(e) => setElementPort(el.id, p.id, { signal: (e.currentTarget as HTMLSelectElement).value as Port['signal'] })}>
-              {SIGNALS.map((s) => (
-                <option key={s} value={s}>
-                  {t(`signal.${s}` as Key)}
-                </option>
-              ))}
-            </select>
-            <input class="input" list={`formats-${p.signal}`} aria-label={tag('ports.format')} title={t('ports.format')} value={p.format} maxLength={40} onChange={(e) => setElementPort(el.id, p.id, { format: (e.currentTarget as HTMLInputElement).value })} />
-            <input class="input" list="port-connectors" aria-label={tag('ports.connector')} title={t('ports.connector')} placeholder={t('ports.connector')} value={p.connector} maxLength={40} onChange={(e) => setElementPort(el.id, p.id, { connector: (e.currentTarget as HTMLInputElement).value })} />
+          <div class="portrow" key={p.id}>
+            <input class="input pname" aria-label={tag('ports.name')} title={t('ports.name')} placeholder={t('ports.name')} value={p.name} maxLength={60} onChange={(e) => setElementPort(el.id, p.id, { name: (e.currentTarget as HTMLInputElement).value })} />
             <input
               class="input mono"
               type="number"
@@ -51,6 +35,22 @@ export function PortsPanel({ el }: { el: PlanElement }) {
             <button type="button" class="pbtn" aria-label={t('ports.remove', { name: p.name })} title={t('ports.remove', { name: p.name })} onClick={() => removeElementPort(el.id, p.id)}>
               ✕
             </button>
+            <select class="input" aria-label={tag('ports.dir')} value={p.dir} onChange={(e) => setElementPort(el.id, p.id, { dir: (e.currentTarget as HTMLSelectElement).value as Port['dir'] })}>
+              {DIRS.map((d) => (
+                <option key={d} value={d}>
+                  {t(`ports.dir.${d}` as Key)}
+                </option>
+              ))}
+            </select>
+            <select class="input pwide" aria-label={tag('connections.signal')} value={p.signal} onChange={(e) => setElementPort(el.id, p.id, { signal: (e.currentTarget as HTMLSelectElement).value as Port['signal'] })}>
+              {SIGNALS.map((s) => (
+                <option key={s} value={s}>
+                  {t(`signal.${s}` as Key)}
+                </option>
+              ))}
+            </select>
+            <input class="input" list={`formats-${p.signal}`} aria-label={tag('ports.format')} title={t('ports.format')} placeholder={t('ports.format')} value={p.format} maxLength={40} onChange={(e) => setElementPort(el.id, p.id, { format: (e.currentTarget as HTMLInputElement).value })} />
+            <input class="input pwide" list="port-connectors" aria-label={tag('ports.connector')} title={t('ports.connector')} placeholder={t('ports.connector')} value={p.connector} maxLength={40} onChange={(e) => setElementPort(el.id, p.id, { connector: (e.currentTarget as HTMLInputElement).value })} />
           </div>
         );
       })}
