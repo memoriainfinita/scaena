@@ -11,4 +11,6 @@ export const LIMITS = {
   setLengthMin: 1440,
   /** The longest item of a setlist, run of show or programme: one day. */
   listSeconds: 86400,
+  /** One line of what changed in a revision. */
+  revisionChange: 300,
 } as const;

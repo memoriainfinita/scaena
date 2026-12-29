@@ -233,3 +233,25 @@ test('the section draws the proscenium opening at the downstage edge, with its h
   await dlg.getByRole('button', { name: 'Aplicar' }).click();
   await expect(page.getByRole('img', { name: /Sección lateral/ })).not.toContainText('Boca del proscenio');
 });
+
+test('letting go of the selection in the middle of an aim drag does not join later changes into its undo step', async ({ page }) => {
+  await theatre(page);
+  await page.getByRole('button', { name: 'Plano', exact: true }).click();
+  const search = page.getByRole('searchbox', { name: 'Buscar en la biblioteca' });
+  await search.fill('recorte');
+  await page.getByRole('button', { name: /Añadir Recorte/ }).first().click();
+  await page.getByRole('button', { name: 'Fijar punto de mira' }).click();
+  const b = (await page.getByRole('button', { name: /^Punto de mira de/ }).boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width / 2 + 40, b.y + b.height / 2 + 20, { steps: 4 });
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  const count = async () => Number.parseInt(await page.getByText(/^\d+ elementos$/).innerText(), 10);
+  const before = await count();
+  await search.fill('atril');
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: /^Añadir Atril.* al plano/ }).first().click();
+  await expect.poll(count).toBe(before + 3);
+  await page.getByRole('button', { name: 'Deshacer' }).click();
+  await expect.poll(count).toBe(before + 2);
+});

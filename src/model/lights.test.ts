@@ -96,6 +96,10 @@ describe('focus', () => {
     expect(opticDegrees('asimétrico')).toBeNull();
     expect(opticDegrees('PAR 64')).toBeNull();
   });
+  test('a number in the optic is an angle only with its degree sign or alone', () => {
+    const read = { '26° 150W': 26, '15° - 30°': 30, '19º': 19, '26': 26, '25/50': 50, '36° + iris 2': 36, 'Fresnel 150mm': null, '750 W': null, '6x9': null, 'R119': null, 'HPL 575': null, '16° haz, 37° campo': 37 };
+    expect(Object.fromEntries(Object.keys(read).map((x) => [x, opticDegrees(x)]))).toEqual(read);
+  });
   test('a focus point is stored in the luminaire and starts in the middle of the stage', () => {
     const [show, ids] = plot();
     const p = defaultFocus(show);

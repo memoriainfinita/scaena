@@ -1,6 +1,7 @@
 // What changed between two states of a show, in a few lines a person can read. Used for revisions.
 import type { Lang } from '../i18n/index.ts';
 import { itemById } from '../library/items.ts';
+import { LIMITS } from './limits.ts';
 import type { PlanElement, Show } from './schema.ts';
 
 const W: Record<Lang, Record<string, string>> = {
@@ -34,6 +35,25 @@ const AREAS: { key: keyof Show; list?: true; es: string; en: string }[] = [
 
 const label = (e: PlanElement, lang: Lang) => e.label || itemById(e.type.id)?.name[lang] || e.type.id;
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** A line as long as a revision may keep it, split at its commas into several with the same title when it is longer. */
+function lines(line: string): string[] {
+  if (line.length <= LIMITS.revisionChange) return [line];
+  const at = line.indexOf(': ') + 2;
+  const title = line.slice(0, at);
+  const out: string[] = [];
+  let cur = '';
+  const room = LIMITS.revisionChange - title.length;
+  for (const whole of line.slice(at).split(', ')) {
+    const part = whole.length > room ? `${whole.slice(0, room - 1)}…` : whole;
+    const next = cur ? `${cur}, ${part}` : part;
+    if (cur && next.length > room) {
+      out.push(title + cur);
+      cur = part;
+    } else cur = next;
+  }
+  return [...out, title + cur];
+}
 
 function names(list: string[], lang: Lang): string {
   const shown = list.slice(0, 6).join(', ');
@@ -83,7 +103,7 @@ export function diffShows(prev: Show, next: Show, lang: Lang = next.lang): strin
     return `${a[lang]}${n ? ` (${n > 0 ? '+' : '−'}${Math.abs(n)})` : ''}`;
   });
   if (content.length) out.push(`${w.content}: ${content.join(', ')}`);
-  return out;
+  return out.flatMap(lines);
 }
 
 export const noChangesText = (lang: Lang): string => W[lang].same!;

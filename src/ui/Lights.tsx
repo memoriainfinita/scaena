@@ -43,6 +43,18 @@ export function NumCell({ value, label, onCommit, step = 1, scale = 1, min = 0 }
 const byName = (lang: 'es' | 'en') => (a: FixtureModel, b: FixtureModel) => fixtureLabel(a, lang).localeCompare(fixtureLabel(b, lang), lang);
 /** Generics first, then brands, each by name. */
 const byGenericThenName = (lang: 'es' | 'en') => (a: FixtureModel, b: FixtureModel) => Number(!a.name) - Number(!b.name) || byName(lang)(a, b);
+/** The models that fit a library type and the rest, in the order of the list. The catalogue does not change, and every row of the table asks. */
+const theatreCache = new Map<string, { fit: FixtureModel[]; rest: FixtureModel[] }>();
+function theatreModels(typeId: string, lang: 'es' | 'en') {
+  const key = `${lang}:${typeId}`;
+  let groups = theatreCache.get(key);
+  if (!groups) {
+    const sorted = [...FIXTURES].sort(byGenericThenName(lang));
+    groups = { fit: sorted.filter((f) => fitsType(f, typeId)), rest: sorted.filter((f) => !fitsType(f, typeId)) };
+    theatreCache.set(key, groups);
+  }
+  return groups;
+}
 let oflCache: [string, [string, FixtureModel[]][]] | null = null;
 function oflGroups(lang: 'es' | 'en'): [string, FixtureModel[]][] {
   if (oflCache?.[0] === lang) return oflCache[1];
@@ -66,9 +78,7 @@ const ModelOption = ({ f }: { f: FixtureModel }) => (
 function ModelSelect({ el, label, cls = 'input cell', full = false }: { el: PlanElement; label: string; cls?: string; full?: boolean }) {
   const cur = el.luminaire?.modelId ?? '';
   const chosen = cur.startsWith('ofl.') ? fixtureById(cur) : undefined;
-  const sorted = [...FIXTURES].sort(byGenericThenName(lang.value));
-  const fit = sorted.filter((f) => fitsType(f, el.type.id));
-  const rest = sorted.filter((f) => !fitsType(f, el.type.id));
+  const { fit, rest } = theatreModels(el.type.id, lang.value);
   return (
     <select class={cls} aria-label={label} value={cur} onChange={(e) => setLuminaireModel(el.id, (e.currentTarget as HTMLSelectElement).value)}>
       <option value="">{t('lights.none')}</option>

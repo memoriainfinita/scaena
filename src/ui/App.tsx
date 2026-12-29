@@ -1,6 +1,6 @@
 import { effect, signal } from '@preact/signals';
-import { useEffect, useErrorBoundary } from 'preact/hooks';
-import { dialog, session, settings } from '../app/state.ts';
+import { useEffect, useErrorBoundary, useState } from 'preact/hooks';
+import { dialog, goHome, session, settings } from '../app/state.ts';
 import { baseName, saveFile } from '../export/exports.ts';
 import { t } from '../i18n/index.ts';
 import { Dialogs } from './Dialogs.tsx';
@@ -19,32 +19,48 @@ effect(() => {
 
 const isTyping = (el: EventTarget | null) => el instanceof HTMLElement && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
 
-/** What the person sees when the interface throws: the show is in the local library, and a copy can be taken out. */
-function Crashed({ error }: { error: unknown }) {
+/**
+ * What the person sees when the interface throws: whether the show is safe in the local library, a copy to take out, and a
+ * way to the start screen, because a reload opens the same show again and it may be the one that fails.
+ */
+function Crashed({ error, onHome }: { error: unknown; onHome: () => void }) {
   const s = session.value;
+  const [copyFailed, setCopyFailed] = useState(false);
+  useEffect(() => {
+    void s?.flush().catch(() => undefined); // what was waiting for its save; the text below follows the result
+  }, [s]);
+  const saved = !s || s.saveState.value === 'saved';
   const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-  const copy = () => {
+  const copy = async () => {
+    if (!s) return;
     try {
-      if (s) saveFile({ name: `${baseName(s.show.value.name)}.scaena`, bytes: s.toFile(), mime: 'application/zip' });
+      saveFile({ name: `${baseName(s.show.value.name)}.scaena`, bytes: await s.toFileWithRevisions(), mime: 'application/zip' });
+      setCopyFailed(false);
     } catch {
-      // The copy kept in this browser is untouched; the reload below opens it.
+      setCopyFailed(true);
     }
   };
   return (
     <main id="main" class="pad" tabindex={-1}>
       <div role="alert">
         <h1>{t('error.title')}</h1>
-        <p>{t('error.body')}</p>
+        <p>{t(!s ? 'error.body' : saved ? 'error.bodySaved' : 'error.bodyUnsaved')}</p>
+        {copyFailed && <p>{t('error.downloadFailed')}</p>}
       </div>
       <div class="row">
         {s && (
-          <button type="button" class="btn" onClick={copy}>
+          <button type="button" class="btn" onClick={() => void copy()}>
             {t('error.download')}
           </button>
         )}
         <button type="button" class="btn primary" onClick={() => location.reload()}>
           {t('error.reload')}
         </button>
+        {s && (
+          <button type="button" class="btn" title={t('error.home.tip')} onClick={onHome}>
+            {t('error.home')}
+          </button>
+        )}
       </div>
       <details>
         <summary>{t('error.detail')}</summary>
@@ -55,7 +71,7 @@ function Crashed({ error }: { error: unknown }) {
 }
 
 export function App() {
-  const [error] = useErrorBoundary();
+  const [error, resetError] = useErrorBoundary();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const s = session.value;
@@ -77,7 +93,12 @@ export function App() {
   }, []);
 
   const apply = updateReady.value;
-  if (error) return <Crashed error={error} />;
+  const leaveShow = async () => {
+    dialog.value = null;
+    await goHome();
+    resetError();
+  };
+  if (error) return <Crashed error={error} onHome={() => void leaveShow()} />;
   return (
     <>
       {session.value ? <Editor /> : <Start />}

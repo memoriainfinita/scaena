@@ -197,16 +197,21 @@ const PAR56_LAMPS: [RegExp, number][] = [
   [/\bwfl\b/i, 25],
 ];
 
+/** Numbers joined as a range and closed by a degree sign: "26°", "25/50°", "15° - 30°", "12,5-30 º". */
+const ANGLE = /\d+(?:[.,]\d+)?(?:\s*[°º]?\s*[-–/]\s*\d+(?:[.,]\d+)?)*\s*[°º]/g;
+const BARE_ANGLE = /^\s*\d+(?:[.,]\d+)?(?:\s*[-–/]\s*\d+(?:[.,]\d+)?)*\s*$/;
+
 /**
- * The widest angle a text names, in degrees: "25/50°" is 50, "CP62" is 25; null when it names none. `par56` reads the
- * lamp codes NSP, MFL and WFL as PAR 56 lamps instead of PAR 64 ones.
+ * The widest angle a text names, in degrees: "25/50°" is 50, "CP62" is 25; null when it names none. A number is an angle
+ * when it carries the degree sign, alone or closing a range, or when the text is nothing but the number or the range: "150mm",
+ * "750 W" and "6x9" are not angles. `par56` reads the lamp codes NSP, MFL and WFL as PAR 56 lamps instead of PAR 64 ones.
  */
 export function opticDegrees(text: string, par56 = false): number | null {
   const lamp = (par56 ? PAR56_LAMPS : PAR64_LAMPS).find(([re]) => re.test(text));
   if (lamp) return lamp[1];
   if (!par56 && /\bwfl\b/i.test(text)) return null;
-  // "PAR 56" names a can, not an angle.
-  const nums = (text.replace(/\bpar\s*\d+/gi, '').match(/\d+(?:[.,]\d+)?/g) ?? []).map((x) => Number(x.replace(',', '.'))).filter((n) => n > 0 && n <= 180);
+  const marked = text.match(ANGLE) ?? (BARE_ANGLE.test(text) ? [text] : []);
+  const nums = marked.flatMap((x) => x.match(/\d+(?:[.,]\d+)?/g) ?? []).map((x) => Number(x.replace(',', '.'))).filter((n) => n > 0 && n <= 180);
   return nums.length > 0 ? Math.max(...nums) : null;
 }
 

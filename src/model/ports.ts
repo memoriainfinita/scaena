@@ -17,6 +17,15 @@ export const PORT_FORMATS: Record<SignalType, string[]> = {
 /** Connectors offered for a port; the field still takes anything. */
 export const PORT_CONNECTORS: readonly string[] = ['XLR', 'XLR 4', 'Jack 6.35', 'Mini-jack', 'RCA', 'speakON', 'TA4', 'Multipin', '11-pin', 'Euroblock', 'MIDI DIN', 'USB-A', 'USB-B', 'USB-C', 'RJ45', 'etherCON', 'LC', 'BNC', 'F', 'HDMI', 'DisplayPort', 'DMX 5', 'DMX 3', 'DB25'];
 
+/** Connectors joined by an ordinary cable although they are not the same: any two of USB, and an RJ45 plug into an etherCON. */
+const CABLE_FAMILIES: readonly RegExp[] = [/^(micro|mini)?[\s-]*usb\b/i, /^(rj[\s-]?45|ethercon)$/i];
+
+/** True when one ordinary cable joins the two connectors, without an adapter. */
+export function connectorsMatch(a: string, b: string): boolean {
+  const [x, y] = [a.trim(), b.trim()];
+  return x.toLowerCase() === y.toLowerCase() || CABLE_FAMILIES.some((f) => f.test(x) && f.test(y));
+}
+
 /** The name a new port starts with, in the language of the show: "Entrada 1", "Out 2". */
 const PORT_WORDS = { es: { in: 'Entrada', out: 'Salida', io: 'E/S' }, en: { in: 'In', out: 'Out', io: 'I/O' } } as const;
 

@@ -1,10 +1,11 @@
 // The open show and the local library: what the top bar says about the save, and what is written.
 import 'fake-indexeddb/auto';
-import { beforeEach, describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { unpackShow } from '../model/archive.ts';
 import { LIMITS } from '../model/limits.ts';
 import { duplicateStored, shows } from './library-actions.ts';
 import { openFileBytes, openStored, renameShow, reopenLast, session, setElementField, setLibrary, startEmpty, startError, startFromPackage, addFromLibrary } from './state.ts';
+import { restoreRevision, saveCurrentRevision } from './revisions-actions.ts';
 import { openLibrary, readRevisionData, readShow, saveShow } from './storage.ts';
 import { newShow } from '../model/new.ts';
 
@@ -202,6 +203,22 @@ describe('revisions travel with the show', () => {
     for (const n of numbers) expect(await opened.loadRevision(n)).toBeInstanceOf(Uint8Array);
   });
 
+  test('the file carries the images of its revisions too, so that restoring one elsewhere finds them', async () => {
+    startEmpty('Uno');
+    const s = session.value!;
+    const logo = (name: string) => s.commit((show) => ({ ...show, titleBlock: { ...show.titleBlock, logo: name } }));
+    for (const [i, name] of ['viejo.png', 'nuevo.png', 'suelto.png'].entries()) s.addImage(name, new Uint8Array([i]));
+    logo('viejo.png');
+    await saveCurrentRevision('con el viejo');
+    logo('nuevo.png');
+    openFileBytes(await s.toFileWithRevisions());
+    await new Promise((r) => setTimeout(r, 50));
+    const opened = session.value!;
+    expect(Object.keys(opened.allImages()).sort()).toEqual(['nuevo.png', 'viejo.png']);
+    expect(await restoreRevision(1)).toBe(true);
+    expect(opened.imageBytes(opened.show.value.titleBlock.logo!)).toEqual(new Uint8Array([0]));
+  });
+
   test('a duplicate keeps the copies of the revisions', async () => {
     startFromPackage('showcase', 'Muestra');
     const s = session.value!;
@@ -232,6 +249,21 @@ describe('a drag that commits on every move', () => {
     expect(s.show.value.elements[id]!.x).toBe(before);
     s.endGesture(); // ending with no gesture open is harmless
   });
+
+  test('undo in the middle of the drag closes it first', () => {
+    startEmpty('Uno');
+    const s = session.value!;
+    const id = addFromLibrary('mic.boom-tall')!;
+    const x = s.show.value.elements[id]!.x;
+    s.beginGesture();
+    setElementField(id, { x: x + 10 });
+    s.undo();
+    expect(s.show.value.elements[id]!.x).toBe(x);
+    setElementField(id, { x: x + 20 });
+    setElementField(id, { x: x + 30 });
+    s.undo();
+    expect(s.show.value.elements[id]!.x).toBe(x + 20);
+  });
 });
 
 describe('two tabs with the same show', () => {
@@ -253,6 +285,40 @@ describe('two tabs with the same show', () => {
     expect(a.saveError.value).toMatch(/otra pestaña|another tab/);
     const stored = await readShow(db, a.id);
     expect(stored?.ok && stored.show.name).toBe('Desde B');
+  });
+
+  test('leaving while a save is still on its way is no conflict', async () => {
+    startEmpty('Uno');
+    const s = session.value!;
+    await s.flush();
+    let clock = Date.now();
+    const now = vi.spyOn(Date, 'now').mockImplementation(() => ++clock); // every write gets its own stamp
+    const put = IDBObjectStore.prototype.put;
+    let left = false;
+    // The person changes something more and leaves just as the ordinary save writes.
+    IDBObjectStore.prototype.put = function (this: IDBObjectStore, value: unknown, key?: IDBValidKey) {
+      const r = put.call(this, value, key);
+      if (!left) {
+        left = true;
+        renameShow('Tres');
+        s.leave();
+      }
+      return r;
+    };
+    try {
+      renameShow('Dos');
+      await s.flush();
+      await s.flush();
+      renameShow('Cuatro');
+      await s.flush();
+    } finally {
+      IDBObjectStore.prototype.put = put;
+      now.mockRestore();
+    }
+    expect(left).toBe(true);
+    expect(s.saveError.value).toBeNull();
+    const stored = await readShow(db, s.id);
+    expect(stored?.ok && stored.show.name).toBe('Cuatro');
   });
 
   test('one tab saving again and again is never in conflict with itself', async () => {

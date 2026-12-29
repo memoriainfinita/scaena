@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Pressing Escape or Delete while dragging an aim point left the undo step open: everything done afterwards was undone at once.
+- Leaving the tab while a save was being written could make the show report a change in another tab and stop saving until a reload.
+- The error screen says whether the show is really saved in this browser, and leads to the start screen when the same show fails again after a reload.
+- A `.scaena` file carries the images its saved revisions use, not only those of the current version, and a show with some 500 revisions opens again.
+- The optic of an instrument is read as an angle only with its degree sign or when it is just the number: “150mm”, “750 W” and “6x9” no longer draw a beam. Beams close to 180° no longer run off the plot.
+- No connector tip between two USB connectors, or between RJ45 and etherCON: an ordinary cable joins them.
+- What changed in a revision is no longer cut at 300 characters: it goes on in another line.
+
+### Changed
+
+- The export menu says that the `.scaena` file includes every saved revision.
+- The instruments table no longer sorts the whole catalogue again for each row.
+
 ## 0.4.1 (2026-12-23)
 
 ### Changed

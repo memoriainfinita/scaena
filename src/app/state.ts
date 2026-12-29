@@ -13,6 +13,7 @@ import { newShow } from '../model/new.ts';
 import { addElement, emptyComputer, freeSpot, updateElement } from '../model/ops.ts';
 import { safeParseShow, type Module, type PlanElement, type Show } from '../model/schema.ts';
 import { repairShow } from '../model/repair.ts';
+import { restore } from '../model/revisions.ts';
 import { stageCentre } from '../model/stage.ts';
 import { LIMITS } from '../model/limits.ts';
 import { packShow, unpackShow } from '../model/archive.ts';
@@ -70,6 +71,17 @@ lang.value = resolveLang(settings.value.lang, globalThis.navigator?.languages ??
 export type SaveState = 'saved' | 'pending' | 'saving' | 'error' | 'off';
 
 /** One open show with its history and its place in the local library. */
+/** The names of the images a show uses. */
+const imagesOf = (show: Show): string[] => [show.stage.background?.file, show.titleBlock.logo].filter((f): f is string => !!f);
+/** The show in the copy of a revision; nothing when the copy cannot be read. */
+function readable(data: Uint8Array): Show[] {
+  try {
+    return [restore(data)];
+  } catch {
+    return [];
+  }
+}
+
 export class Session {
   readonly show;
   readonly canUndo = signal(false);
@@ -89,8 +101,13 @@ export class Session {
     this.channel?.close();
     this.channel = null;
   }
+  /**
+   * The `updated` of every stored copy this tab has read or written. All of them, not only the last: leaving the page writes
+   * while an ordinary save may still be on its way, and a write can fail after its stamp is known.
+   */
+  private readonly own = new Set<number>();
   private announce(updated: number): void {
-    this.stamp = updated;
+    this.own.add(updated);
     try {
       this.channel?.postMessage({ id: this.id, updated });
     } catch {
@@ -106,14 +123,15 @@ export class Session {
     private readonly db: Promise<IDBDatabase> | null,
     private readonly images: Record<string, Uint8Array> = {},
     repaired = 0,
-    /** The `updated` of the stored copy this tab last read or wrote; null for a show not stored yet. */
-    private stamp: number | null = null,
+    /** The `updated` of the stored copy the show was read from; null for a show not stored yet. */
+    stamp: number | null = null,
   ) {
+    if (stamp !== null) this.own.add(stamp);
     // Other tabs say when they save this show, so that leaving (which cannot wait to read) does not erase their work.
     if (typeof BroadcastChannel !== 'undefined') {
       this.channel = new BroadcastChannel('scaena-saves');
       this.channel.onmessage = (e: MessageEvent) => {
-        if (e.data?.id === this.id && e.data.updated !== this.stamp) this.conflict = true;
+        if (e.data?.id === this.id && !this.own.has(e.data.updated)) this.conflict = true;
       };
     }
     this.history = new History(initial);
@@ -131,7 +149,7 @@ export class Session {
         try {
           const show = this.savable();
           const db = await this.db;
-          this.announce(await saveShow(db, this.id, show, this.storedImages(show), 'show', this.stamp));
+          this.announce(await saveShow(db, this.id, show, this.storedImages(show), 'show', this.own));
           await setLastShow(db, this.id);
           this.saveError.value = null;
           // A change made while this one was being written is still waiting for its own save.
@@ -152,8 +170,10 @@ export class Session {
    * restored revision may name an image the present show no longer does. The session itself keeps every one, for undo.
    */
   private storedImages(show: Show): Record<string, Uint8Array> {
-    if (show.revisions.length > 0) return this.images;
-    const used = new Set([show.stage.background?.file, show.titleBlock.logo].filter((f): f is string => !!f));
+    return show.revisions.length > 0 ? this.images : this.pickImages(imagesOf(show));
+  }
+  private pickImages(names: Iterable<string>): Record<string, Uint8Array> {
+    const used = new Set(names);
     return Object.fromEntries(Object.entries(this.images).filter(([name]) => used.has(name)));
   }
 
@@ -197,11 +217,14 @@ export class Session {
   beginGesture(): void {
     this.gesture ??= this.history.hold();
   }
+  /** Closes the step. What the drag changed is already shown and waiting for its save, so only the undo state moves. */
   endGesture(): void {
     const release = this.gesture;
+    if (!release) return;
     this.gesture = null;
-    release?.();
-    this.sync();
+    release();
+    this.canUndo.value = this.history.canUndo;
+    this.canRedo.value = this.history.canRedo;
   }
 
   group<R>(fn: () => R): R {
@@ -211,9 +234,11 @@ export class Session {
   }
 
   undo(): void {
+    this.endGesture(); // a drag still open is a step of its own
     if (this.history.undo()) this.sync();
   }
   redo(): void {
+    this.endGesture();
     if (this.history.redo()) this.sync();
   }
   /** Writes at once whatever is waiting to be saved. */
@@ -240,11 +265,11 @@ export class Session {
     this.saver.retry();
     return this.saver.flush();
   }
-  /** The `.scaena` bytes of the current state: only the images the show still uses, and the given copies of revisions. */
+  /** The `.scaena` bytes of the current state: only the images the show still uses, and the given copies of revisions with theirs. */
   toFile(revisions: Record<number, Uint8Array> = {}): Uint8Array {
     const show = this.savable();
-    const used = new Set([show.stage.background?.file, show.titleBlock.logo].filter((f): f is string => !!f));
-    return packShow(show, Object.fromEntries(Object.entries(this.images).filter(([name]) => used.has(name))), revisions);
+    const names = [show, ...Object.values(revisions).flatMap(readable)].flatMap(imagesOf);
+    return packShow(show, this.pickImages(names), revisions);
   }
   /** The `.scaena` bytes with the stored copy of every revision the show lists; those this browser does not have are left out. */
   async toFileWithRevisions(): Promise<Uint8Array> {

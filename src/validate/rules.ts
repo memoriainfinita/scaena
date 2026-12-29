@@ -8,6 +8,7 @@ import { dimmerLoads, luminaires, mountStats, phaseLoads } from '../model/lights
 import { handlesSignal, maxCableM } from '../model/compat.ts';
 import { channelsOnDesk, desksOf } from '../model/desks.ts';
 import { effectivePatch, patchAnalysis } from '../model/patch.ts';
+import { connectorsMatch } from '../model/ports.ts';
 import { isClock } from '../model/production.ts';
 import type { Connection, PlanElement, Show, SignalType } from '../model/schema.ts';
 
@@ -402,7 +403,7 @@ const portConnector: Rule = (show) =>
     const [a, b] = ends as [(typeof ends)[number], (typeof ends)[number]];
     const ca = a.port.connector.trim();
     const cb = b.port.connector.trim();
-    if (!ca || !cb || ca.toLowerCase() === cb.toLowerCase()) return [];
+    if (!ca || !cb || connectorsMatch(ca, cb)) return [];
     return [issue('portConnector', { kind: 'element', id: a.el.id }, { name: elName(a.el), port: a.port.name, connector: ca, other: elName(b.el), otherPort: b.port.name, otherConnector: cb }, undefined, c.id)];
   });
 

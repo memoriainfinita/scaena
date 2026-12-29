@@ -4,7 +4,8 @@ import { openShow } from './migrate.ts';
 import type { Show } from './schema.ts';
 
 const MAX_UNCOMPRESSED = 256 * 1024 * 1024;
-const MAX_FILES = 500;
+/** Above any real show: every revision is one more file. */
+const MAX_FILES = 10_000;
 
 export interface Packed {
   show: Show;

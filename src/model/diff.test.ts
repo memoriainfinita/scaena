@@ -58,6 +58,20 @@ describe('diffShows: what is not on the plan', () => {
     expect(diffShows(more, base, 'en')).toEqual(['Document content: contacts (−1), schedule (−2), work notes (−1)']);
   });
 
+  test('a line longer than a revision keeps goes on in another with the same title, and nothing is lost', () => {
+    let next = a();
+    const labels = Array.from({ length: 5 }, (_, i) => `${i}`.repeat(90));
+    for (const label of [...labels, 'x'.repeat(500)]) next = addElement(next, { type: { id: 'mic.boom-tall', version: 1 }, x: 0, y: 0, layerId: 'l-audio', label })[0];
+    const lines = diffShows(a(), next, 'es');
+    expect(lines).toHaveLength(3);
+    for (const l of lines) {
+      expect(l.startsWith('Añadido: ')).toBe(true);
+      expect(l.length).toBeLessThanOrEqual(300);
+    }
+    for (const label of labels) expect(lines.join('\n')).toContain(label);
+    expect(lines[2]!.endsWith('x…')).toBe(true);
+  });
+
   test('editor state and internals do not count as a change', () => {
     const base = a();
     const next: Show = { ...base, view: { ...base.view, grid: !base.view.grid }, muted: ['rule:thing'], counters: { e: 99 }, revision: base.revision + 1 };

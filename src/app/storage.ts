@@ -49,10 +49,11 @@ export class ConflictError extends Error {
 }
 
 /**
- * Writes a show. With `expected` (the `updated` this tab last read or wrote), it writes only if the stored copy still has
- * that stamp, in one transaction, and otherwise throws `ConflictError` and leaves the stored copy alone. Returns the new stamp.
+ * Writes a show. With `own` (every `updated` this tab has read or written), it writes only if the stored copy has one of
+ * those stamps, in one transaction, and otherwise throws `ConflictError` and leaves the stored copy alone. An empty `own` is
+ * a show this tab has not stored yet, which is not checked. Returns the new stamp.
  */
-export async function saveShow(db: IDBDatabase, id: string, show: Show, images: Record<string, Uint8Array> = {}, kind: Kind = 'show', expected?: number | null): Promise<number> {
+export async function saveShow(db: IDBDatabase, id: string, show: Show, images: Record<string, Uint8Array> = {}, kind: Kind = 'show', own?: ReadonlySet<number>): Promise<number> {
   const record: StoredShow = { id, name: show.name, updated: Date.now(), data: show, images, kind };
   const tx = db.transaction('shows', 'readwrite');
   const store = tx.objectStore('shows');
@@ -60,7 +61,7 @@ export async function saveShow(db: IDBDatabase, id: string, show: Show, images: 
   const read = store.get(id);
   read.onsuccess = () => {
     const stored = read.result as StoredShow | undefined;
-    if (expected != null && stored && stored.updated !== expected) {
+    if (own && own.size > 0 && stored && !own.has(stored.updated)) {
       failure = new ConflictError();
       tx.abort();
       return;

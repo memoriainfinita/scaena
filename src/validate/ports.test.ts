@@ -69,6 +69,13 @@ describe('port rules', () => {
     expect(updateConnection(unset, cable, { toPortId: 'in1', connector: 'Cat6' }).connections[cable]!.connector).toBe('Cat6');
   });
 
+  test('two connectors that one ordinary cable joins are no tip', () => {
+    const { show, pedal, desk } = linked();
+    const tips = (a: string, b: string) => RULES.portConnector(updateElement(updateElement(show, pedal, { ports: [port('out1', { connector: a }), port('out2')] }), desk, { ports: [port('in1', { dir: 'in', channels: 8, connector: b })] })).length;
+    expect([tips('USB-C', 'USB-B'), tips('USB-A', 'USB-C'), tips('RJ45', 'etherCON')]).toEqual([0, 0, 0]);
+    expect([tips('USB-C', 'HDMI'), tips('RJ45', 'LC'), tips('DMX 3', 'DMX 5'), tips('XLR', 'speakON')]).toEqual([1, 1, 1, 1]);
+  });
+
   test('a port that does not carry the signal, or points the wrong way', () => {
     const { show, pedal, desk, cable } = linked();
     expect(RULES.portSignal(updateConnection(show, cable, { signal: 'video' }))).toHaveLength(2);

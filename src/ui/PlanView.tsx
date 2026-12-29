@@ -355,6 +355,27 @@ function Overlays({ cam, marquee, measure, units, link, cursor }: { cam: Signal<
   );
 }
 
+/**
+ * Makes a drag that commits on every move one undo step. The end is heard on the window, because the handle may be gone by
+ * then: Escape drops the selection and Delete the element, and a step left open would swallow every later change.
+ */
+function dragAsOneStep(pointerId: number): void {
+  const s = session.value;
+  if (!s) return;
+  s.beginGesture();
+  const end = (e: Event) => {
+    // Another finger, or an element of the page losing the focus.
+    if (e instanceof PointerEvent ? e.pointerId !== pointerId : e.target !== window) return;
+    for (const name of ENDS) window.removeEventListener(name, end, true);
+    s.endGesture();
+  };
+  for (const name of ENDS) window.addEventListener(name, end, true);
+}
+const ENDS = ['pointerup', 'pointercancel', 'blur'] as const;
+
+/** The widest beam that is drawn, in degrees: towards 180 its edges run off to infinity. */
+const MAX_DRAWN_BEAM = 150;
+
 /** Where the selected luminaires point: a dashed line to the focus point, the beam as a wedge, and a handle to drag. */
 function FocusOverlay({ show, ids, world }: { show: Show; ids: string[]; world: (e: { clientX: number; clientY: number }) => Pt }) {
   if (!(show.layers.find((l) => l.subject === 'lights')?.visible ?? true)) return null;
@@ -368,7 +389,7 @@ function FocusOverlay({ show, ids, world }: { show: Show; ids: string[]; world: 
         const dx = f.x - e.x;
         const dy = f.y - e.y;
         const dist = Math.hypot(dx, dy) || 1;
-        const half = beam ? dist * Math.tan(((beam / 2) * Math.PI) / 180) : 0;
+        const half = beam ? dist * Math.tan(((Math.min(beam, MAX_DRAWN_BEAM) / 2) * Math.PI) / 180) : 0;
         const nx = (-dy / dist) * half;
         const ny = (dx / dist) * half;
         const name = e.label || itemById(e.type.id)?.name[lang.value] || '';
@@ -384,11 +405,8 @@ function FocusOverlay({ show, ids, world }: { show: Show; ids: string[]; world: 
               onPointerDown={(ev) => {
                 ev.stopPropagation();
                 (ev.currentTarget as Element).setPointerCapture?.(ev.pointerId);
-                session.value?.beginGesture(); // the whole drag is one undo step
+                dragAsOneStep(ev.pointerId);
               }}
-              onPointerUp={() => session.value?.endGesture()}
-              onPointerCancel={() => session.value?.endGesture()}
-              onLostPointerCapture={() => session.value?.endGesture()}
               onPointerMove={(ev) => {
                 if (!(ev.buttons & 1)) return;
                 ev.stopPropagation();
